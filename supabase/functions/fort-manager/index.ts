@@ -160,13 +160,15 @@ Deno.serve(async req => {
 
     const { data: account, error: accountError } = await db
       .from("users")
-      .select("telegram_id,server_role,guild_role,guild_id,role")
+      .select("telegram_id,server_role,guild_role,guild_id,role,hub_blocked")
       .eq("telegram_id", user.id)
       .single();
 
     if (accountError || !account) {
       return reply({ error: "Профиль недоступен" }, 503);
     }
+
+    if (account.hub_blocked && account.server_role !== "owner") return reply({error: "Доступ заблокирован администрацией"}, 403);
 
     const isAdmin = ["owner", "admin"].includes(
       account.server_role
@@ -493,6 +495,8 @@ Deno.serve(async req => {
 
     if (["poll_list", "poll_create", "poll_vote"].includes(action)) {
       rpc = "fm_council";
+    } else if (["block_player","unblock_player","chat_pin","chat_unpin","chat_pinned"].includes(action)) {
+      rpc = "fm_moderation";
     } else if (["card_read","card_save"].includes(action)) {
       rpc = "fm_card";
     } else if (["desk_list","case_create","case_decide","event_create","agreement_create","agreement_decide"].includes(action)) {
