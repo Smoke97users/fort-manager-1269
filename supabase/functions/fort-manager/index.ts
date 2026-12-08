@@ -245,7 +245,7 @@ Deno.serve(async req => {
 
     if (action === "rules_list") {
       const { data: rows, error } = await db.from("settings")
-        .select("key,value").in("key", Object.values(ruleKeys));
+        .select("key,value").in("key", [...Object.values(ruleKeys), ...Object.keys(ruleKeys).map(field => "rule_image_" + field)]);
       if (error) throw error;
       const saved = new Map((rows ?? []).map(row => [row.key, row.value]));
       const defaults = {
@@ -255,16 +255,22 @@ Deno.serve(async req => {
       };
       const rules = Object.fromEntries(Object.entries(ruleKeys).map(([field, key]) =>
         [field, saved.get(key) ?? defaults[field as keyof typeof defaults]]));
-      return reply({success: true, rules});
+      const images = Object.fromEntries(Object.keys(ruleKeys).map(field => [field, saved.get("rule_image_" + field) ?? ""]));
+      return reply({success: true, rules, images});
     }
     if (action === "rule_update") {
       if (!isAdmin) return reply({error: "Недостаточно прав"}, 403);
       if (typeof payload.field !== "string" || !Object.hasOwn(ruleKeys, payload.field) ||
           typeof payload.text !== "string" || payload.text.length > 12000)
         return reply({error: "Проверьте раздел и текст правил"}, 400);
-      const { error } = await db.from("settings").upsert({
-        key: ruleKeys[payload.field as keyof typeof ruleKeys], value: payload.text.trim()
-      }, {onConflict: "key"});
+      const values = [{key: String(ruleKeys[payload.field as keyof typeof ruleKeys]), value: payload.text.trim()}];
+      if (payload.image !== undefined) {
+        if (typeof payload.image !== "string" || payload.image.length > 78000 ||
+            (payload.image && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(payload.image)))
+          return reply({error: "Недопустимое изображение"}, 400);
+        values.push({key: "rule_image_" + payload.field, value: payload.image});
+      }
+      const { error } = await db.from("settings").upsert(values, {onConflict: "key"});
       if (error) throw error;
       return reply({success: true});
     }
@@ -432,6 +438,8 @@ Deno.serve(async req => {
       "guild_restore",
       "representative_remove",
       "news_publish",
+      "news_edit",
+      "news_delete",
       "news_hide",
       "rules_save"
     ];
