@@ -491,7 +491,11 @@ Deno.serve(async req => {
 
     let rpc: string | null = null;
 
-    if (registration.includes(action)) {
+    if (["poll_list", "poll_create", "poll_vote"].includes(action)) {
+      rpc = "fm_council";
+    } else if (["role_list","role_request","role_decide","guild_position_set"].includes(action)) {
+      rpc = "fm_roles";
+    } else if (registration.includes(action)) {
       rpc = "fm_registration";
     } else if (forts.includes(action)) {
       rpc = "fm_forts_v10";
