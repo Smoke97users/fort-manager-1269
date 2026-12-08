@@ -150,7 +150,7 @@ async function loadPage(id){
    if(id==='archive')renderHistory();
    if(id==='contentAdmin'){const c=await api('rules_list');if(ticket!==pageRequest||activePage()!==id)return;ruleTexts=c.rules;editRule();renderAdminNews();}
   }else if(id==='rules'){
-   const d=await api('rules_list');if(ticket!==pageRequest||activePage()!==id)return;ruleTexts=d.rules;displayRules();
+   const d=await api('rules_list');if(ticket!==pageRequest||activePage()!==id)return;ruleTexts=d.rules;ruleImages=d.images || {};displayRules();
   }else if(id==='news'){
    const d=await api('server_content');if(ticket!==pageRequest||activePage()!==id)return;
    renderNews(d.news);if(id==='news'&&d.news?.length){const latest=[...d.news].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];await api('news_read',{id:latest.id});updateSocial();}
@@ -181,10 +181,61 @@ el('filterLevel').onchange=renderTerritories;el('filterGuild').onchange=renderTe
 
 const historyLabels={guild_edit:'Изменение гильдии',guild_archive:'Архивация гильдии',guild_restore:'Восстановление гильдии',representative_remove:'Снятие прав',fort_save:'Сохранение форта',fort_release:'Освобождение форта',fort_transfer:'Передача форта',fort_bulk_add:'Добавление фортов',news_publish:'Публикация новости',news_hide:'Скрытие новости',rules_save:'Изменение правил',chat_delete:'Удаление сообщения',application_submitted:'Заявка на форты',application_approved:'Одобрение заявки',application_rejected:'Отклонение заявки',application_cancelled:'Отмена заявки',registration_approve:'Подтверждение регистрации',registration_reject:'Отклонение регистрации'};
 function renderHistory(){const c=el('archiveList');c.replaceChildren();for(const g of management.guilds.filter(g=>!g.active)){const box=card(c,'Архив: '+g.name);line(box,g.archived_at?dateLabel(g.archived_at):'');button(box,'Восстановить',()=>manageAction('guild_restore',{guild_id:g.id},'Восстановить локальную гильдию?'),'full-button');}if(!management.history.length)line(c,'История пуста.');for(const h of management.history){const box=card(c,historyLabels[h.action]||h.action);line(box,dateLabel(h.created_at));if(h.guild_name)line(box,h.guild_name);const d=document.createElement('details');const s=document.createElement('summary');s.textContent='Подробности';d.append(s);const v=h.details||{};const keys={name:'Название',league:'Лига',rank:'Место',nickname:'Игрок',telegram_id:'ID игрока',old_role:'Прежние права',new_role:'Новые права',role:'Права',x:'X',y:'Y',level:'Уровень',title:'Заголовок',count:'Количество',reason:'Причина',guild_name:'Гильдия',position:'Должность'};let shown=0;for(const [k,label] of Object.entries(keys)){if(v[k]!=null&&typeof v[k]!=='object'){line(d,label+': '+String(v[k]));shown++;}}if(!shown)line(d,'Дополнительных сведений для отображения нет.');box.append(d);}}
-function renderNews(items){const c=el('newsList');c.replaceChildren();if(!items?.length)line(c,'Новых объявлений нет.');for(const n of items||[]){const box=card(c,n.title);line(box,'Alliance Hub · '+dateLabel(n.created_at));const p=document.createElement('p');p.className='preserve';p.textContent=n.content;box.append(p);}}
-function renderAdminNews(){const c=el('adminNewsList');c.replaceChildren();for(const n of management.news){const box=card(c,n.title);line(box,n.published?'Опубликована':'Скрыта');line(box,dateLabel(n.created_at));if(n.published)button(box,'Скрыть',()=>manageAction('news_hide',{id:n.id},'Скрыть новость?'),'full-button reject-button');}}
-el('newsForm').onsubmit=async e=>{e.preventDefault();if(await manageAction('news_publish',{title:el('newsTitle').value,content:el('newsBody').value}))el('newsForm').reset();};
+function renderNews(items){const c=el('newsList');c.replaceChildren();if(!items?.length)line(c,'Новых объявлений нет.');for(const n of items||[]){const box=card(c,n.title);line(box,'Alliance Hub · '+dateLabel(n.created_at));const p=document.createElement('p');p.className='preserve';p.textContent=n.content;box.append(p);if(n.image){const img=document.createElement('img');img.src=n.image;img.alt=n.title;img.style.maxWidth='100%';img.loading='lazy';box.append(img);}}}
+function editNews(item) {
+ const form=el('newsForm');
+ form.reset();
+ el('newsEditId').value=item?.id || '';
+ el('newsTitle').value=item?.title || '';
+ el('newsBody').value=item?.content || '';
+ el('newsCancel').hidden=!item;
+ el('newsSubmit').textContent=item?'Сохранить изменения':'Опубликовать';
+ if(item) el('newsTitle').focus();
+}
+function renderAdminNews(){
+ const list=el('adminNewsList');
+ list.replaceChildren();
+ for(const item of management.news){
+  const box=card(list,item.title);
+  line(box,(item.published?'Опубликована':'Скрыта')+' · '+dateLabel(item.created_at));
+  button(box,'Редактировать',()=>editNews(item),'full-button');
+  if(item.published)button(box,'Скрыть',()=>manageAction('news_hide',{id:item.id},'Скрыть новость?'),'full-button');
+  button(box,'Удалить',async()=>{
+   if(await manageAction('news_delete',{id:item.id},'Удалить эту новость?') && el('newsEditId').value===item.id)editNews(null);
+  },'full-button reject-button');
+ }
+}
+async function resizeNewsImage(file){
+ if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>12*1024*1024)throw Error('Выберите PNG, JPEG или WebP до 12 МБ.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const canvas=document.createElement('canvas');
+  for(const size of [960,720,480,320]){
+   const scale=Math.min(1,size/Math.max(img.width,img.height));
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const encoded=canvas.toDataURL('image/jpeg',0.75);if(encoded.length<=78000)return encoded;
+  }
+  throw Error('Изображение слишком большое.');
+ }finally{URL.revokeObjectURL(url);}
+}
+el('newsCancel').onclick=()=>editNews(null);
+el('newsForm').onsubmit=async event=>{
+ event.preventDefault();
+ const submit=el('newsSubmit');if(submit.disabled)return;submit.disabled=true;
+ try{
+  const id=el('newsEditId').value;
+  const data={title:el('newsTitle').value,content:el('newsBody').value};
+  const file=el('newsImage').files[0];
+  if(file)data.image=await resizeNewsImage(file);
+  else if(el('newsRemoveImage').checked)data.image='';
+  if(id)data.id=id;
+  if(await manageAction(id?'news_edit':'news_publish',data))editNews(null);
+ }catch(error){alert(error.message)}finally{submit.disabled=false;}
+};
 let ruleTexts = {};
+let ruleImages = {};
 function displayRules() {
  const lang = el('ruleLanguage').value;
  const english = lang === 'en';
@@ -193,15 +244,27 @@ function displayRules() {
  text('fortRulesHeading', english ? 'Fort rules' : 'Правила фортов');
  text('mineRulesText', ruleTexts['mines_' + lang] || empty);
  text('rulesText', ruleTexts['forts_' + lang] || empty);
+ for(const [section,id] of [['mines','mineRulesText'],['forts','rulesText']]){
+  const source=ruleImages[section+'_'+lang];if(!source)continue;
+  const image=document.createElement('img');image.src=source;image.alt=english?'Rule illustration':'Изображение к правилам';image.style.cssText='display:block;max-width:100%;height:auto';el(id).append(image);
+ }
 }
 function editRule() {
+ el('ruleImage').value=''; el('ruleRemoveImage').checked=false;
  el('rulesEdit').value = ruleTexts[el('ruleField').value] || '';
 }
 el('ruleLanguage').onchange = displayRules;
 el('ruleField').onchange = editRule;
 el('rulesForm').onsubmit = async event => {
  event.preventDefault();
- await manageAction('rule_update', {field: el('ruleField').value, text: el('rulesEdit').value});
+ const submit=event.submitter;if(submit?.disabled)return;if(submit)submit.disabled=true;
+ try{
+  const data={field:el('ruleField').value,text:el('rulesEdit').value};
+  const file=el('ruleImage').files[0];
+  if(file)data.image=await resizeNewsImage(file);
+  else if(el('ruleRemoveImage').checked)data.image='';
+  await manageAction('rule_update',data);
+ }catch(error){alert(error.message)}finally{if(submit)submit.disabled=false;}
 };
 const isChat=id=>['chatPublic','chatReps','chatDirect','chatGuild'].includes(id);
 const chatSignatures=new Map(), replyTargets=new Map(), readMarks=new Map();let chatReading=false,chatSending=false,chatEpoch=0, directPeer=null,profileBack='chatHub';
