@@ -1,0 +1,572 @@
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { timingSafeEqual } from "node:crypto";
+
+const headers = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json"
+};
+
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers });
+
+const enc = new TextEncoder();
+
+async function hmac(key: Uint8Array, value: string) {
+  const k = await crypto.subtle.importKey(
+    "raw", key,
+    { name: "HMAC", hash: "SHA-256" },
+    false, ["sign"]
+  );
+
+  return new Uint8Array(
+    await crypto.subtle.sign("HMAC", k, enc.encode(value))
+  );
+}
+
+async function validate(data: string, token: string) {
+  const p = new URLSearchParams(data);
+  const hash = p.get("hash");
+
+  if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return null;
+
+  if (new Set(p.keys()).size !== Array.from(p.keys()).length) {
+    return null;
+  }
+
+  p.delete("hash");
+  p.sort();
+
+  const expected = await hmac(
+    await hmac(enc.encode("WebAppData"), token),
+    Array.from(p.entries())
+      .map(([k, v]) => `${k}=${v}`)
+      .join("\n")
+  );
+
+  const received = new Uint8Array(
+    hash.match(/../g)!.map(x => parseInt(x, 16))
+  );
+
+  if (!timingSafeEqual(expected, received)) return null;
+
+  const date = Number(p.get("auth_date"));
+  const now = Math.floor(Date.now() / 1000);
+
+  if (
+    !Number.isInteger(date) ||
+    date > now + 60 ||
+    now - date > 3600
+  ) return null;
+
+  try {
+    const u = JSON.parse(p.get("user") || "null");
+    return u && Number.isSafeInteger(u.id) && u.id > 0
+      ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+Deno.serve(async req => {
+
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers });
+  }
+
+  if (req.method !== "POST") {
+    return reply({ error: "Method not allowed" }, 405);
+  }
+
+  try {
+
+    const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+    const url = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SB_SECRET_KEY");
+
+    if (!token || !url || !key) {
+      return reply({ error: "Сервер не настроен" }, 503);
+    }
+
+    const raw = await req.text();
+
+    if (enc.encode(raw).length > 131072) {
+      return reply({ error: "Запрос слишком большой" }, 413);
+    }
+
+    let body;
+
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return reply({ error: "Некорректный JSON" }, 400);
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reply({ error: "Некорректный запрос" }, 400);
+    }
+
+    if (
+      typeof body.initData !== "string" ||
+      body.initData.length > 16384
+    ) {
+      return reply({ error: "Требуется авторизация Telegram" }, 401);
+    }
+
+    const user = await validate(body.initData, token);
+
+    if (!user) {
+      return reply({
+        error: "Авторизация истекла. Перезапустите приложение."
+      }, 401);
+    }
+
+    const db = createClient(url, key, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      }
+    });
+
+    // Обновляем профиль Telegram, не изменяя полномочия.
+
+    const { error: save } = await db.from("users").upsert({
+      telegram_id: user.id,
+      telegram_name: [
+        user.first_name,
+        user.last_name
+      ].filter(Boolean).join(" ")
+    }, {
+      onConflict: "telegram_id"
+    });
+
+    if (save) throw save;
+
+    const action = body.action ?? "state";
+    const payload = body.payload ?? {};
+
+    if (
+      typeof action !== "string" ||
+      !payload ||
+      typeof payload !== "object" ||
+      Array.isArray(payload)
+    ) {
+      return reply({ error: "Некорректный запрос" }, 400);
+    }
+
+    // Получаем реальные полномочия из базы данных.
+
+    const { data: account, error: accountError } = await db
+      .from("users")
+      .select("telegram_id,server_role,guild_role,guild_id,role")
+      .eq("telegram_id", user.id)
+      .single();
+
+    if (accountError || !account) {
+      return reply({ error: "Профиль недоступен" }, 503);
+    }
+
+    const isAdmin = ["owner", "admin"].includes(
+      account.server_role
+    );
+
+    let hasGuild = false;
+
+    if (account.guild_id && account.guild_role !== "none") {
+
+      const { data: guild, error: guildError } = await db
+        .from("guilds")
+        .select("active")
+        .eq("id", account.guild_id)
+        .maybeSingle();
+
+      if (guildError) throw guildError;
+
+      hasGuild = guild?.active === true;
+    }
+
+    const canRepresent = hasGuild && [
+      "leader",
+      "representative"
+    ].includes(account.guild_role);
+
+    // Техническое обслуживание.
+
+    const { data: maintenance, error: maintenanceError } =
+      await db
+        .from("settings")
+        .select("value")
+        .eq("key", "maintenance_mode")
+        .maybeSingle();
+
+    if (maintenanceError) throw maintenanceError;
+
+    const maintenanceConfig = maintenance?.value ?? {
+      enabled: false,
+      message: ""
+    };
+
+    if (
+      maintenanceConfig.enabled === true &&
+      !isAdmin &&
+      action !== "maintenance_state"
+    ) {
+      return reply({
+        error: maintenanceConfig.message ||
+          "Выполняется обновление Alliance Hub.",
+        maintenance: maintenanceConfig
+      }, 503);
+    }
+
+    // Ограничения для пользователей без гильдии.
+
+    const restrictedActions = [
+      "map_data",
+      "list_forts",
+      "list_applications"
+    ];
+
+    if (
+      !isAdmin &&
+      !hasGuild &&
+      restrictedActions.includes(action)
+    ) {
+      return reply({
+        error: "Раздел доступен участникам гильдий"
+      }, 403);
+    }
+
+    const ruleKeys = {
+      mines_ru: "rules_mines_ru", mines_en: "rules_mines_en",
+      forts_ru: "rules", forts_en: "rules_forts_en"
+    } as const;
+
+    if (action === "rules_list") {
+      const { data: rows, error } = await db.from("settings")
+        .select("key,value").in("key", Object.values(ruleKeys));
+      if (error) throw error;
+      const saved = new Map((rows ?? []).map(row => [row.key, row.value]));
+      const defaults = {
+        mines_ru: "Запрещено атаковать занятые шахты, кроме шахт 10-го уровня. В субботу разрешено атаковать любые шахты.",
+        mines_en: "Attacking occupied mines is prohibited, except for level 10 mines. On Saturdays, any mine may be attacked.",
+        forts_ru: "", forts_en: ""
+      };
+      const rules = Object.fromEntries(Object.entries(ruleKeys).map(([field, key]) =>
+        [field, saved.get(key) ?? defaults[field as keyof typeof defaults]]));
+      return reply({success: true, rules});
+    }
+    if (action === "rule_update") {
+      if (!isAdmin) return reply({error: "Недостаточно прав"}, 403);
+      if (typeof payload.field !== "string" || !Object.hasOwn(ruleKeys, payload.field) ||
+          typeof payload.text !== "string" || payload.text.length > 12000)
+        return reply({error: "Проверьте раздел и текст правил"}, 400);
+      const { error } = await db.from("settings").upsert({
+        key: ruleKeys[payload.field as keyof typeof ruleKeys], value: payload.text.trim()
+      }, {onConflict: "key"});
+      if (error) throw error;
+      return reply({success: true});
+    }
+
+    // Карта сервера 1269. Только чтение.
+
+    if (action === "map_data") {
+
+      const [fortsResult, guildsResult, syncResult] =
+        await Promise.all([
+
+          db.from("map_forts")
+            .select(
+              "id,lvl,x,y,type_ru,type_en,bonus," +
+              "owner_guild_id,owner_guild_name," +
+              "owner_guild_color,contested,claims,updated_at"
+            )
+            .order("id"),
+
+          db.from("map_guilds")
+            .select("id,name,color,rank")
+            .order("rank", { nullsFirst: false })
+            .order("id"),
+
+          db.from("map_sync_state")
+            .select(
+              "last_full_sync,last_webhook_at,forts_count,status"
+            )
+            .eq("id", 1)
+            .maybeSingle()
+
+        ]);
+
+      if (
+        fortsResult.error ||
+        guildsResult.error ||
+        syncResult.error
+      ) {
+        console.error(
+          "map_data",
+          fortsResult.error?.code,
+          guildsResult.error?.code,
+          syncResult.error?.code
+        );
+
+        return reply({
+          error: "Данные карты временно недоступны"
+        }, 503);
+      }
+
+      const mapForts = (fortsResult.data ?? []).map(f => ({
+        ...f,
+
+        claims: Array.isArray(f.claims)
+          ? f.claims.map((c: any) => ({
+              guild_id: c.guild_id,
+              guild_name: c.guild_name ?? c.name ?? null,
+              claimed_at: c.claimed_at ?? null
+            }))
+          : []
+      }));
+
+      const occupied = mapForts.filter(
+        f => !f.contested && f.owner_guild_id !== null
+      ).length;
+
+      const contested = mapForts.filter(
+        f => f.contested
+      ).length;
+
+      return reply({
+        success: true,
+        server: 1269,
+        forts: mapForts,
+        guilds: guildsResult.data ?? [],
+        sync: syncResult.data,
+
+        statistics: {
+          total: mapForts.length,
+          occupied,
+          contested,
+          free: mapForts.length - occupied - contested
+        }
+      });
+    }
+
+    // Старое изменение фортов отключено.
+    // Владельцы меняются через оригинальную карту.
+
+    const legacyFortWrites = [
+      "submit_application",
+      "approve_application",
+      "reject_application",
+      "cancel_application",
+      "fort_save",
+      "fort_release",
+      "fort_transfer",
+      "fort_bulk_add"
+    ];
+
+    if (legacyFortWrites.includes(action)) {
+      return reply({
+        error: "Управление территориями доступно на оригинальной карте"
+      }, 403);
+    }
+
+    // Серверная проверка доступа к чатам.
+
+    const chatActions = [
+      "chat_list",
+      "chat_send",
+      "chat_read",
+      "chat_react",
+      "chat_delete"
+    ];
+
+    if (chatActions.includes(action)) {
+
+      const room = payload.room;
+
+      if (![
+        "public",
+        "representatives",
+        "guild",
+        "direct"
+      ].includes(room)) {
+        return reply({ error: "Неизвестный чат" }, 400);
+      }
+
+      if (
+        room === "representatives" &&
+        !isAdmin &&
+        !canRepresent
+      ) {
+        return reply({ error: "Нет доступа к чату" }, 403);
+      }
+
+      if (room === "guild" && !hasGuild) {
+        return reply({
+          error: "Нет доступа к чату гильдии"
+        }, 403);
+      }
+    }
+
+    // Маршрутизация серверных функций.
+
+    const registration = [
+      "state",
+      "register",
+      "approve",
+      "reject",
+      "map"
+    ];
+
+    const forts = [
+      "list_forts",
+      "list_applications"
+    ];
+
+    const management = [
+      "server_content",
+      "manage_state",
+      "guild_edit",
+      "guild_archive",
+      "guild_restore",
+      "representative_remove",
+      "news_publish",
+      "news_hide",
+      "rules_save"
+    ];
+
+    const social = [
+      "player_profile",
+      "player_search",
+      "social_state",
+      "news_read",
+      "dm_threads",
+      "chat_list",
+      "chat_send",
+      "chat_read",
+      "chat_react",
+      "chat_delete",
+      "board_list",
+      "board_save",
+      "board_close",
+      "board_delete",
+      "board_renew"
+    ];
+
+    const guildActions = [
+      "guild_state",
+      "guild_member_remove",
+      "guild_leave"
+    ];
+
+    const adminActions = [
+      "admin_users",
+      "admin_role_set"
+    ];
+
+    const bulkActions = [
+      "bulk_approve",
+      "bulk_reject"
+    ];
+
+    const notificationActions = [
+      "notifications_list",
+      "notification_read",
+      "notifications_read_all"
+    ];
+
+    const maintenanceActions = [
+      "maintenance_state",
+      "maintenance_set"
+    ];
+
+    let rpc: string | null = null;
+
+    if (registration.includes(action)) {
+      rpc = "fm_registration";
+    } else if (forts.includes(action)) {
+      rpc = "fm_forts_v10";
+    } else if (management.includes(action)) {
+      rpc = "fm_manage";
+    } else if (social.includes(action)) {
+      rpc = "fm_social";
+    } else if (guildActions.includes(action)) {
+      rpc = "fm_guild_v106";
+    } else if (adminActions.includes(action)) {
+      rpc = "fm_admin_v106";
+    } else if (bulkActions.includes(action)) {
+      rpc = "fm_bulk_v106";
+    } else if (notificationActions.includes(action)) {
+      rpc = "fm_notifications_v106";
+    } else if (maintenanceActions.includes(action)) {
+      rpc = "fm_maintenance_v106";
+    }
+
+    if (!rpc) {
+      return reply({ error: "Неизвестная команда" }, 400);
+    }
+
+    const { data, error } = await db.rpc(rpc, {
+      p_actor: user.id,
+      p_action: action,
+      p_payload: payload
+    });
+
+    if (error) {
+
+      if (error.code === "P0001") {
+        return reply({ error: error.message }, 400);
+      }
+
+      if (error.code === "23505") {
+        return reply({
+          error: "Такая запись уже существует"
+        }, 409);
+      }
+
+      if ([
+        "22P02",
+        "22003",
+        "23502",
+        "23514"
+      ].includes(error.code)) {
+        return reply({
+          error: "Проверьте введённые данные"
+        }, 400);
+      }
+
+      console.error(rpc, action, error.code);
+
+      return reply({
+        error: "Ошибка выполнения операции"
+      }, 500);
+    }
+
+    // Public responses do not disclose server roles.
+    if (action === "player_profile" && data?.profile) {
+      delete data.profile.role;
+      delete data.profile.server_role;
+    }
+    if (chatActions.includes(action) && Array.isArray(data?.messages)) {
+      for (const m of data.messages) {
+        if (m.role === "admin") m.role = m.guild_name ? "representative" : "user";
+        delete m.server_role;
+      }
+    }
+
+    return reply({
+      success: true,
+      ...data
+    });
+
+  } catch (error) {
+
+    console.error("fort-manager error", error);
+
+    return reply({
+      error: "Внутренняя ошибка сервера"
+    }, 500);
+  }
+});
+
