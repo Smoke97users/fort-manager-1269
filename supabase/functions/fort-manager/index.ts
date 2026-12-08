@@ -493,6 +493,8 @@ Deno.serve(async req => {
 
     if (["poll_list", "poll_create", "poll_vote"].includes(action)) {
       rpc = "fm_council";
+    } else if (["card_read","card_save"].includes(action)) {
+      rpc = "fm_card";
     } else if (["desk_list","case_create","case_decide","event_create","agreement_create","agreement_decide"].includes(action)) {
       rpc = "fm_server_desk";
     } else if (["role_list","role_request","role_decide","guild_position_set"].includes(action)) {
