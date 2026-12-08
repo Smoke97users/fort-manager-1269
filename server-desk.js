@@ -1,0 +1,67 @@
+const deskNames={events:'Календарь событий',cases:'Жалобы',agreements:'Дипломатия',mines:'Шахты',forts:'Форты',chat:'Чат',pending:'На рассмотрении',review:'На проверке',resolved:'Рассмотрена',rejected:'Отклонено',alliance:'Союз',exchange:'Согласование обмена фортами',accepted:'Принято',withdrawn:'Отозвано'};
+let deskTicket=0;
+function deskField(form,title,type,choices=[]){
+ const label=document.createElement('label');label.textContent=title;
+ const input=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');
+ if(input.tagName==='INPUT')input.type=type;
+ for(const [id,name] of choices)input.add(new Option(name,id));
+ label.append(input);form.append(label);return input;
+}
+function deskForm(area,section,result){
+ if(section==='events'&&!result.admin || section==='agreements'&&!result.leader)return;
+ const form=document.createElement('form');area.append(form);
+ const guildOptions=(state.guilds||[]).map(g=>[g.id,g.name]);
+ let collect,action;
+ if(section==='events'){
+  const title=deskField(form,'Событие','text'),date=deskField(form,'Дата и время','datetime-local'),details=deskField(form,'Описание','textarea');
+  title.required=date.required=true;title.maxLength=180;details.maxLength=2000;
+  action='event_create';collect=()=>({title:title.value,date:new Date(date.value).toISOString(),details:details.value});
+ }else if(section==='agreements'){
+  const guild=deskField(form,'Другая гильдия','select',guildOptions.filter(([id])=>String(id)!==String(state.user.guild_id)));
+  const kind=deskField(form,'Тип предложения','select',[['alliance','Союз'],['exchange','Согласование обмена фортами']]);
+  const terms=deskField(form,'Условия, для обмена укажите координаты фортов','textarea');terms.required=true;terms.maxLength=2000;
+  line(form,'Принятый обмен фиксирует договорённость сторон. Смену владельцев выполняют на оригинальной карте.');
+  action='agreement_create';collect=()=>({guild:guild.value,kind:kind.value,terms:terms.value});
+ }else{
+  const category=deskField(form,'Нарушение','select',['mines','forts','chat'].map(k=>[k,deskNames[k]]));
+  const guild=deskField(form,'Гильдия','select',[['','Не указана'],...guildOptions]);
+  const query=deskField(form,'Ник игрока','text');
+  const player=deskField(form,'Игрок','select',[['','Не указан']]);
+  guild.onchange=()=>player.replaceChildren(new Option('Не указан',''));
+  button(form,'Найти игрока',async()=>{
+   try{const id=guild.value;
+    if(!id||query.value.trim().length<2)throw Error('Выберите гильдию и введите минимум два символа ника.');
+    const d=await api('player_search',{query:query.value.trim()});if(id!==guild.value)return;
+    const matches=d.players.filter(p=>p.guild_name===guild.selectedOptions[0].text);
+    player.replaceChildren(new Option(matches.length?'Не указан':'Игроки не найдены',''));
+    for(const p of matches)player.add(new Option(p.nickname,p.player_id));
+   }catch(error){alert(error.message);}
+  },'full-button');
+  const coords=deskField(form,'Координаты','text');coords.placeholder='555:555';coords.pattern='[0-9]{1,6}:[0-9]{1,6}';
+  const body=deskField(form,'Описание ситуации','textarea');body.required=true;body.maxLength=3000;
+  const image=deskField(form,'Скриншот','file');image.accept='image/jpeg,image/png,image/webp';
+  action='case_create';collect=async()=>({category:category.value,guild:guild.value,player:player.value,coordinates:coords.value,body:body.value,image:image.files[0]?await resizeNewsImage(image.files[0]):''});
+ }
+ const submit=document.createElement('button');submit.className='full-button';submit.textContent=section==='events'?'Добавить событие':'Отправить';form.append(submit);
+ form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;
+  try{await api(action,await collect());await openDesk(section);}catch(error){alert(error.message);}finally{submit.disabled=false;}
+ };
+}
+async function openDesk(section){
+ const ticket=++deskTicket,area=hubDialog();line(area,'Загрузка…');
+ try{
+  const result=await api('desk_list',{section});if(ticket!==deskTicket||!el('hubDialog').open)return;
+  area.replaceChildren();card(area,deskNames[section]);deskForm(area,section,result);
+  if(!result.items.length)line(area,'Записей пока нет.');
+  for(const item of result.items){
+   const box=card(area,item.title||deskNames[item.kind]);
+   if(item.date||item.created)line(box,dateLabel(item.date||item.created));
+   for(const value of [item.guild,item.player,item.coordinates,item.from&&item.from+' → '+item.to,item.body,deskNames[item.status]])if(value)line(box,value);
+   if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='Скриншот нарушения';img.style.maxWidth='100%';box.append(img);}
+   const statuses=section==='cases'&&result.reviewer?['review','resolved','rejected']:section==='agreements'&&item.status==='pending'&&result.leader?(item.incoming?['accepted','rejected']:item.outgoing?['withdrawn']:[]):[];
+   for(const status of statuses.filter(s=>s!==item.status))button(box,deskNames[status],async()=>{
+    try{await api(section==='cases'?'case_decide':'agreement_decide',{id:item.id,status});await openDesk(section);}catch(error){alert(error.message);}
+   },'full-button');
+  }
+ }catch(error){if(ticket===deskTicket){area.replaceChildren();line(area,error.message);}}
+}
