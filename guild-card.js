@@ -6,7 +6,7 @@ async function showGuildCard(key,mapGuild){
   card(area,mapGuild.name);hubFavoriteButton(area,'guild',mapGuild.id);
   const own=forts.filter(f=>!f.contested&&String(f.guild_id)===String(mapGuild.id));
   const box=card(area,'Закреплённые форты · '+own.length);
-  for(const f of own)line(box,'Ур. '+f.level+' · '+coords(f));
+  appendFortCoordinateRows(box,own);
  }
  const content=document.createElement('div');area.append(content);
  try{
