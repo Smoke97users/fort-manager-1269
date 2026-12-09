@@ -13,7 +13,7 @@ async function translateMessage(m,output){
  }catch(error){alert(error.message);}
 }
 function addMessageTools(id,m,foot,content){
- button(foot,'RU/EN',()=>translateMessage(m,content));
+ // Translation is postponed; keep implementation available for later.
  if(canPin(id))button(foot,'Закрепить',async()=>{
   try{await api('chat_pin',chatPayload(id,{id:m.id}));await refreshPin(id,chatEpoch);}catch(error){text(id+'Status',error.message);}
  });
