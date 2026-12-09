@@ -308,7 +308,7 @@ Deno.serve(async req => {
     // Карта сервера 1269. Только чтение.
 
     if (action === "map_journal") {
-      const result = await db.from("map_events").select("id,event,fort_id,occurred_at,payload").in("event",["fort.assigned","fort.released","fort.owner_changed","fort.contested"]).order("occurred_at",{ascending:false}).order("id",{ascending:false}).limit(100);
+      const result = await db.from("map_events").select("id,event,fort_id,occurred_at,payload").gt("id",49).in("event",["fort.assigned","fort.released","fort.owner_changed","fort.contested"]).order("occurred_at",{ascending:false}).order("id",{ascending:false}).limit(100);
       if(result.error) throw result.error;
       const events=result.data??[];
       const actors=[...new Set(events.map(e=>String(e.payload?.actor??"")).filter(v=>/^\d+$/.test(v)))];
