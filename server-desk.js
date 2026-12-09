@@ -49,24 +49,29 @@ function deskForm(area,section,result){
 }
 hubPublic.add('cases');
 hubParents.cases='home';
-let caseMode='mine';
+let caseMode='menu';
 async function openDesk(section,mode){
  if(section!=='cases')return; // Calendar and diplomacy postponed.
- caseMode=mode||'mine';
+ caseMode=mode||'menu';
  const ticket=++deskTicket;
  showPage('cases');
  if(activePage()!=='cases')return;
- const area=el('caseContent');area.replaceChildren();line(area,'Загрузка…');
+ const area=el('caseContent'),menu=el('caseModeButtons'),back=el('caseBackButton');
+ const syncMode=()=>{menu.hidden=caseMode!=='menu';area.hidden=caseMode==='menu';back.textContent=caseMode==='menu'?'← На главную':'← К разделу жалоб';back.onclick=()=>caseMode==='menu'?showPage('home'):openDesk('cases','menu');};
+ syncMode();el('caseReviewerGroup').hidden=true;el('caseReviewButton').hidden=true;area.replaceChildren();line(area,'Загрузка…');
  try{
   const result=await api('desk_list',{section});if(ticket!==deskTicket||activePage()!=='cases')return;
-  el('caseReviewButton').hidden=!result.reviewer;
-  if(caseMode==='review'&&!result.reviewer)caseMode='mine';
-  area.replaceChildren();
-  if(caseMode==='create'){card(area,'Подать жалобу');deskForm(area,section,result);return;}
-  card(area,caseMode==='review'?'Рассмотрение жалоб':'Мои жалобы');
+  el('caseReviewButton').hidden=!result.reviewer;el('caseReviewerGroup').hidden=!result.reviewer;
+  const itemsAll=Array.isArray(result.items)?result.items:[];
+  if(result.reviewer)text('casePendingCount','Ожидают рассмотрения: '+itemsAll.filter(item=>['pending','review'].includes(item.status)).length);
+  if(caseMode==='review'&&!result.reviewer)caseMode='menu';
+  syncMode();area.replaceChildren();
+  if(caseMode==='menu')return;
+  const heading=document.createElement('h3');heading.className='case-subtitle';heading.textContent=caseMode==='create'?'Подать жалобу':caseMode==='review'?'Рассмотрение жалоб':'Мои жалобы';area.append(heading);
+  if(caseMode==='create'){deskForm(area,section,result);return;}
   const items=caseMode==='review'?result.items:result.items.filter(item=>!result.reviewer||item.mine===true);
   if(result.reviewer&&caseMode==='mine'&&!result.items.every(item=>typeof item.mine==='boolean')){line(area,'Для просмотра только своих жалоб требуется обновление сервера. Все доступные жалобы находятся в разделе рассмотрения.');return;}
-  if(!items.length)line(area,'Записей пока нет.');
+  if(!items.length){const empty=document.createElement('p');empty.className='case-empty';empty.textContent=caseMode==='review'?'Жалоб пока нет.':'Вы ещё не подавали жалобы.';area.append(empty);}
   for(const item of items){
    const box=card(area,item.title||deskNames[item.kind]);
    if(item.date||item.created)line(box,dateLabel(item.date||item.created));
@@ -77,5 +82,5 @@ async function openDesk(section,mode){
     try{await api(section==='cases'?'case_decide':'agreement_decide',{id:item.id,status});await openDesk(section,'review');}catch(error){alert(error.message);}
    },'full-button');
   }
- }catch(error){if(ticket===deskTicket){area.replaceChildren();line(area,error.message);}}
+ }catch(error){if(ticket===deskTicket){area.hidden=false;area.replaceChildren();line(area,error.message);button(area,'Повторить',()=>openDesk('cases',caseMode),'full-button');}}
 }
