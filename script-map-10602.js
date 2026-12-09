@@ -240,8 +240,8 @@ function displayRules() {
  const lang = el('ruleLanguage').value;
  const english = lang === 'en';
  const empty = english ? 'No rules published yet.' : 'Правила пока не опубликованы.';
- text('mineRulesHeading', english ? 'Mine rules' : 'Правила шахт');
- text('fortRulesHeading', english ? 'Fort rules' : 'Правила фортов');
+ text('mineRulesHeading', english ? 'Mine attack rules' : 'Правила атаки на шахты');
+ text('fortRulesHeading', english ? 'Fort attack rules' : 'Правила атаки на форты');
  text('mineRulesText', ruleTexts['mines_' + lang] || empty);
  text('rulesText', ruleTexts['forts_' + lang] || empty);
  for(const [section,id] of [['mines','mineRulesText'],['forts','rulesText']]){
