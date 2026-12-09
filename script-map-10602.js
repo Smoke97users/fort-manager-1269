@@ -24,7 +24,7 @@ async function api(action='state',payload={}){
 }
 let mapGuilds=[],mapSync=null,mapError='',mapReading=null,mapLoadedAt=0;
 const mapPages=new Set(['home','homeFortCatalog','forts','freeForts','conflicts','guilds','statistics','territories']);
-const normalizeName=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+const normalizeName=s=>{const n=String(s??'').normalize('NFKC').replace(/[\s.·]/g,'').toLowerCase();return n==='типтоп'?'tiptop':n;};
 function matchedMapGuild(local){if(!local)return null;const matches=mapGuilds.filter(g=>normalizeName(g.name)===normalizeName(local.name));return matches.length===1?matches[0]:null;}
 async function loadForts(){
  if(mapReading)return mapReading;
