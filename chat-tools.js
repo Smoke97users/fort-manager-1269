@@ -37,7 +37,7 @@ hubDrawUsers=function(){
  renderHubUsersWithRoles();
  if(!usersData)return;
  const q=el('adminUserQuery').value.toLowerCase();
- const players=(usersData.users||[]).filter(p=>p&&p.server_role!=='owner'&&[p.nickname,p.telegram_name,p.player_id,p.guild_name].join(' ').toLowerCase().includes(q));
+ const players=(usersData.users||[]).filter(p=>p&&p.server_role!=='owner'&&String(p.player_id)!=='7237606561'&&[p.nickname,p.telegram_name,p.player_id,p.guild_name].join(' ').toLowerCase().includes(q));
  const rows=el('adminUsersList').children;
  players.forEach((p,i)=>{
   if(p.server_role!=='user'||!rows[i])return;
