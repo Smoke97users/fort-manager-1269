@@ -9,7 +9,7 @@ function refreshSnow(){
  if(!visible)snowLayer.replaceChildren();
 }
 snowToggle.onchange=()=>{hubWrite('snow-enabled',snowToggle.checked);refreshSnow();};
-function drawPushSetting(message){pushToggle.checked=pushEnabled;pushToggle.disabled=pushBusy;text('pushSettingStatus',message||(pushEnabled?'Уведомления включены.':'Уведомления выключены.'));}
+function drawPushSetting(message){pushToggle.checked=pushEnabled;pushToggle.disabled=pushBusy;const error=!!message&&!['Загрузка настроек…','Сохранение…'].includes(message);el('pushSettingStatus').classList.toggle('setting-error',error);text('pushSettingStatus',error?message:'');}
 async function loadPushSetting(){const ticket=++pushLoadTicket;if(pushBusy)return;pushBusy=true;drawPushSetting('Загрузка настроек…');try{const d=await api('push_pref');if(ticket!==pushLoadTicket)return;pushEnabled=d.enabled===true;pushBusy=false;drawPushSetting();}catch(e){if(ticket===pushLoadTicket){pushBusy=false;drawPushSetting(e.message);}}}
 pushToggle.onchange=async()=>{if(pushBusy){pushToggle.checked=pushEnabled;return;}const wanted=pushToggle.checked;pushBusy=true;drawPushSetting('Сохранение…');let message;try{if(wanted){if(!tg?.requestWriteAccess)throw Error('Эта версия Telegram не поддерживает запрос разрешения.');const allowed=await new Promise(resolve=>tg.requestWriteAccess(resolve));if(!allowed)throw Error('Разрешение на сообщения от бота не предоставлено.');}const d=await api('push_pref',{enabled:wanted});pushEnabled=d.enabled===true;}catch(e){message=e.message;}finally{pushBusy=false;drawPushSetting(message);}};
 
