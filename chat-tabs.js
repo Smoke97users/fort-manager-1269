@@ -1,23 +1,23 @@
+// Reuse existing chat navigation; never create a second row.
 const roomLinks=[
- ['chatPublic','Общий','public_unread'],['chatReps','Представители','representatives_unread'],
- ['chatGuild','Гильдия','guild_unread'],['chatHub','Личные','direct_unread']
+ ['chatPublic','Общий','public_unread'],['chatHub','Личные','direct_unread'],
+ ['chatGuild','Гильдия','guild_unread'],['chatReps','Представители','representatives_unread']
 ];
 function updateRoomTabs(counts={}){
  for(const page of ['chatPublic','chatReps','chatGuild','chatHub','chatDirect']){
-  const container=el(page);let tabs=container.querySelector('.room-tabs');
-  if(!tabs){
-   tabs=document.createElement('div');tabs.className='room-tabs';tabs.setAttribute('role','navigation');
-   tabs.setAttribute('aria-label','Разделы чата');tabs.style.cssText='display:flex;flex-wrap:wrap;gap:4px;flex-shrink:0';
-   container.firstElementChild.after(tabs);
-   for(const [id,title] of roomLinks){
-    const b=button(tabs,title,()=>showPage(id),'hub-mini');b.dataset.room=id;
-    if(id===page||id==='chatHub'&&page==='chatDirect')b.setAttribute('aria-current','page');
-   }
-  }
-  for(const [id,title,key] of roomLinks){
-   const b=tabs.querySelector('[data-room="'+id+'"]');
+  const container=el(page);if(!container)continue;
+  container.querySelectorAll('.room-tabs').forEach(t=>t.remove());
+  const tabs=container.querySelector('.hub-chat-tabs');if(!tabs)continue;
+  const buttons=Array.from(tabs.querySelectorAll('button'));
+  if(buttons.length!==roomLinks.length)continue;
+  roomLinks.forEach(([id,title,key],i)=>{
+   const b=buttons[i];
    b.hidden=id==='chatGuild'&&!hubGuild()||id==='chatReps'&&!canApply()&&!isAdmin();
-   b.textContent=title+(counts[key]>0?' ('+counts[key]+')':'');
-  }
+   const n=Number(counts[key]||0);
+   b.textContent=title+(n>0?' ('+(n>99?'99+':n)+')':'');
+   const current=id===page||id==='chatHub'&&page==='chatDirect';
+   b.classList.toggle('selected',current);
+   if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
  }
 }
