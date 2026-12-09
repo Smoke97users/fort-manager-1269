@@ -37,30 +37,44 @@ function deskForm(area,section,result){
     for(const p of matches)player.add(new Option(p.nickname,p.player_id));
    }catch(error){alert(error.message);}
   },'full-button');
-  const coords=deskField(form,'Координаты','text');coords.placeholder='555:555';coords.pattern='[0-9]{1,6}:[0-9]{1,6}';
+  const coords=deskField(form,'Координаты','text');coords.placeholder='555:555';coords.pattern='[0-9]{1,6}\\s*:\\s*[0-9]{1,6}';
   const body=deskField(form,'Описание ситуации','textarea');body.required=true;body.maxLength=3000;
   const image=deskField(form,'Скриншот','file');image.accept='image/jpeg,image/png,image/webp';
-  action='case_create';collect=async()=>({category:category.value,guild:guild.value,player:player.value,coordinates:coords.value,body:body.value,image:image.files[0]?await resizeNewsImage(image.files[0]):''});
+  action='case_create';collect=async()=>({category:category.value,guild:guild.value,player:player.value,coordinates:coords.value.replace(/\s/g,''),body:body.value,image:image.files[0]?await resizeNewsImage(image.files[0]):''});
  }
  const submit=document.createElement('button');submit.className='full-button';submit.textContent=section==='events'?'Добавить событие':'Отправить';form.append(submit);
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;
-  try{await api(action,await collect());await openDesk(section);}catch(error){alert(error.message);}finally{submit.disabled=false;}
+  try{await api(action,await collect());await openDesk(section,section==='cases'?'mine':undefined);}catch(error){alert(error.message);}finally{submit.disabled=false;}
  };
 }
-async function openDesk(section){
- const ticket=++deskTicket,area=hubDialog();line(area,'Загрузка…');
+hubPublic.add('cases');
+hubParents.cases='home';
+let caseMode='mine';
+async function openDesk(section,mode){
+ if(section!=='cases')return; // Calendar and diplomacy postponed.
+ caseMode=mode||'mine';
+ const ticket=++deskTicket;
+ showPage('cases');
+ if(activePage()!=='cases')return;
+ const area=el('caseContent');area.replaceChildren();line(area,'Загрузка…');
  try{
-  const result=await api('desk_list',{section});if(ticket!==deskTicket||!el('hubDialog').open)return;
-  area.replaceChildren();card(area,deskNames[section]);deskForm(area,section,result);
-  if(!result.items.length)line(area,'Записей пока нет.');
-  for(const item of result.items){
+  const result=await api('desk_list',{section});if(ticket!==deskTicket||activePage()!=='cases')return;
+  el('caseReviewButton').hidden=!result.reviewer;
+  if(caseMode==='review'&&!result.reviewer)caseMode='mine';
+  area.replaceChildren();
+  if(caseMode==='create'){card(area,'Подать жалобу');deskForm(area,section,result);return;}
+  card(area,caseMode==='review'?'Рассмотрение жалоб':'Мои жалобы');
+  const items=caseMode==='review'?result.items:result.items.filter(item=>!result.reviewer||item.mine===true);
+  if(result.reviewer&&caseMode==='mine'&&!result.items.every(item=>typeof item.mine==='boolean')){line(area,'Для просмотра только своих жалоб требуется обновление сервера. Все доступные жалобы находятся в разделе рассмотрения.');return;}
+  if(!items.length)line(area,'Записей пока нет.');
+  for(const item of items){
    const box=card(area,item.title||deskNames[item.kind]);
    if(item.date||item.created)line(box,dateLabel(item.date||item.created));
    for(const value of [item.guild,item.player,item.coordinates,item.from&&item.from+' → '+item.to,item.body,deskNames[item.status]])if(value)line(box,value);
    if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='Скриншот нарушения';img.style.maxWidth='100%';box.append(img);}
-   const statuses=section==='cases'&&result.reviewer?['review','resolved','rejected']:section==='agreements'&&item.status==='pending'&&result.leader?(item.incoming?['accepted','rejected']:item.outgoing?['withdrawn']:[]):[];
+   const statuses=section==='cases'&&result.reviewer&&caseMode==='review'?['review','resolved','rejected']:section==='agreements'&&item.status==='pending'&&result.leader?(item.incoming?['accepted','rejected']:item.outgoing?['withdrawn']:[]):[];
    for(const status of statuses.filter(s=>s!==item.status))button(box,deskNames[status],async()=>{
-    try{await api(section==='cases'?'case_decide':'agreement_decide',{id:item.id,status});await openDesk(section);}catch(error){alert(error.message);}
+    try{await api(section==='cases'?'case_decide':'agreement_decide',{id:item.id,status});await openDesk(section,'review');}catch(error){alert(error.message);}
    },'full-button');
   }
  }catch(error){if(ticket===deskTicket){area.replaceChildren();line(area,error.message);}}
