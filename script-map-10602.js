@@ -35,7 +35,7 @@ async function loadForts(){
  }catch(e){mapError=e.message;throw e;}finally{if(state){renderForts();renderGuilds();if(activePage()==='territories'){renderFilters();renderTerritories();}}}})();
  try{return await mapReading;}finally{mapReading=null;}
 }
-function refreshMap(){if(state&&(isAdmin()||state.guilds.some(g=>g.id===state.user.guild_id))&&!document.hidden)loadForts().catch(()=>{});}
+function refreshMap(){if(state&&!document.hidden)loadForts().catch(()=>{});}
 
 async function run(action='state',payload={}){
  if(busy)return false;busy=true;
@@ -44,7 +44,7 @@ async function run(action='state',payload={}){
  if(!Array.isArray(result.guilds)||!result.user)throw Error('Некорректный ответ профиля');
  state=result;render();
  text('connection','');
- if((isAdmin()||state.guilds.some(g=>g.id===state.user.guild_id))&&(!fortsLoaded||mapPages.has(activePage())))try{await loadForts();}catch(e){text('connection','Профиль подключён. '+e.message);}
+ if(!fortsLoaded||mapPages.has(activePage()))try{await loadForts();}catch(e){text('connection','Профиль подключён. '+e.message);}
  return true;
  }catch(e){text('connection','Ошибка: '+e.message);if(action!=='state')alert(e.message);return false;}finally{busy=false;}
 }
