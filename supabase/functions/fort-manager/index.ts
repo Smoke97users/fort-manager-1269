@@ -108,6 +108,32 @@ Deno.serve(async req => {
       return reply({ error: "Некорректный запрос" }, 400);
     }
 
+    const db = createClient(url, key, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      }
+    });
+
+    if (body.action === "deliver_notifications") {
+      const secret = req.headers.get("x-hub-delivery");
+      if (!secret || secret.length !== 72) return reply({error:"Доступ запрещён"},403);
+      const {data: tasks,error} = await db.rpc("fm_delivery_claim",{p_secret:secret});
+      if (error) return reply({error:"Доступ запрещён"},403);
+      const done = await Promise.all((tasks ?? []).map(async (task: {id:string,recipient:string,title:string}) => {
+        try {
+          const sent = await fetch("https://api.telegram.org/bot" + token + "/sendMessage",{
+            method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(8000),
+            body:JSON.stringify({chat_id:task.recipient,text:"Alliance Hub · " + task.title})
+          });
+          return sent.ok || sent.status === 403 ? task.id : null;
+        } catch { return null; }
+      }));
+      const {error: ackError} = await db.rpc("fm_delivery_done",{p_ids:done.filter(Boolean)});
+      if (ackError) throw ackError;
+      return reply({success:true});
+    }
+
     if (
       typeof body.initData !== "string" ||
       body.initData.length > 16384
@@ -122,13 +148,6 @@ Deno.serve(async req => {
         error: "Авторизация истекла. Перезапустите приложение."
       }, 401);
     }
-
-    const db = createClient(url, key, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false
-      }
-    });
 
     // Обновляем профиль Telegram, не изменяя полномочия.
 
@@ -240,6 +259,15 @@ Deno.serve(async req => {
       }, 403);
     }
 
+    if (action === "push_pref") {
+      if (typeof payload.enabled === "boolean") {
+        const {error} = await db.from("hub_push_prefs").upsert({recipient:user.id,enabled:payload.enabled});
+        if(error)throw error;
+      }
+      const {data,error} = await db.from("hub_push_prefs").select("enabled").eq("recipient",user.id).maybeSingle();
+      if(error)throw error;
+      return reply({success:true,enabled:data?.enabled === true});
+    }
     const ruleKeys = {
       mines_ru: "rules_mines_ru", mines_en: "rules_mines_en",
       forts_ru: "rules", forts_en: "rules_forts_en"
