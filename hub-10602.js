@@ -66,8 +66,39 @@ function hubDrawUsers(){if(!usersData)return;const c=el('adminUsersList'),q=el('
 
 el('adminUserQuery').oninput=hubDrawUsers;
 async function hubMaintenance(){const c=el('maintenanceContent');c.replaceChildren();try{const d=await api('maintenance_state');if(activePage()!=='maintenance')return;const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=!!d.maintenance?.enabled;label.append(check,document.createTextNode(' Техническое обслуживание'));c.append(label);const msg=document.createElement('textarea');msg.value=d.maintenance?.message||'';c.append(msg);button(c,'Сохранить',()=>{if(confirm('Изменить режим обслуживания?'))hubAction('maintenance_set',{enabled:check.checked,message:msg.value},hubMaintenance)},'full-button');}catch(e){line(c,e.message);}}
-async function hubBell(){if(!state||document.hidden)return;try{const d=await api('notifications_list');text('hubBellCount',d.unread?String(d.unread):'');if(activePage()==='notifications')hubDrawNotifications(d);}catch{}}
-function hubDrawNotifications(d){const c=el('hubNotifications');c.replaceChildren();button(c,'Прочитать все',async()=>{await api('notifications_read_all');hubBell()},'full-button');if(!d.notifications.length)line(c,'Новых событий нет.');for(const n of d.notifications){const b=card(c,(n.read_at?'':'● ')+n.title);line(b,n.body);line(b,dateLabel(n.created_at));if(['role_request','role_decision','guild_position'].includes(n.kind)){if(!n.read_at)button(b,'Отметить прочитанным',async()=>{try{await api('notification_read',{id:n.id});hubBell();}catch(e){alert(e.message)}},'hub-mini');continue;}button(b,'Открыть',async()=>{try{await api('notification_read',{id:n.id});const page={admin_applications:'adminRequests',guild_applications:'guildApplications',news:'news',profile:'profile'}[n.target?.page];if(n.kind==='poll'||n.kind==='diplomacy')return;else if(n.kind==='case')openDesk('cases');else if(n.kind==='diplomacy')openDesk('agreements');else if(n.kind==='ranking'||n.kind==='rank_reminder')showLocalCard();else if(page)showPage(page);hubBell();}catch(e){alert(e.message)}},'hub-mini');}}
+let hubNoticeTicket=0,hubNoticeBusy=false;
+function hubApplyNotices(d){
+ const n=Math.max(0,Number(d.unread)||0),badge=el('hubBellCount');
+ badge.textContent=n>0?String(n):'';badge.hidden=n===0;
+ if(activePage()==='notifications')hubDrawNotifications(d);
+}
+async function hubBell(){
+ if(!state||document.hidden||hubNoticeBusy)return;
+ const ticket=++hubNoticeTicket;
+ try{const d=await api('notifications_list');if(ticket===hubNoticeTicket)hubApplyNotices(d);}catch(e){if(ticket===hubNoticeTicket&&activePage()==='notifications'){const c=el('hubNotifications');c.replaceChildren();line(c,'Не удалось загрузить уведомления: '+e.message);button(c,'Повторить',hubBell,'full-button');}}
+}
+async function hubMarkNotice(id){
+ if(hubNoticeBusy)return false;
+ hubNoticeBusy=true;++hubNoticeTicket;
+ try{const d=await api(id?'notification_read':'notifications_read_all',id?{id}:{});hubApplyNotices(d);return true;}
+ catch(e){alert(e.message);return false;}
+ finally{hubNoticeBusy=false;}
+}
+function hubDrawNotifications(d){
+ const c=el('hubNotifications');c.replaceChildren();
+ const unread=(d.notifications||[]).filter(n=>!n.read_at);
+ if(Number(d.unread)>0)button(c,'Прочитать все ('+d.unread+')',()=>hubMarkNotice(null),'full-button');
+ else line(c,'Новых уведомлений нет.');
+ for(const n of unread){
+  const b=card(c,'● '+n.title);if(n.body)line(b,n.body);line(b,dateLabel(n.created_at));
+  const read=button(b,'Отметить прочитанным',async()=>{read.disabled=true;if(!await hubMarkNotice(n.id))read.disabled=false;},'hub-mini');
+  const page={admin_applications:'adminRequests',guild_applications:'guildApplications',news:'news',profile:'profile',chatHub:'chatHub'}[n.target?.page];
+  const canOpen=!['role_request','role_decision','guild_position','poll','diplomacy'].includes(n.kind)&&(page||['case','ranking','rank_reminder'].includes(n.kind));
+  if(canOpen)button(b,'Открыть',async()=>{if(!await hubMarkNotice(n.id))return;try{if(n.kind==='case')openDesk('cases');else if(n.kind==='ranking'||n.kind==='rank_reminder')showLocalCard();else if(page)showPage(page);}catch(e){alert(e.message);}},'hub-mini');
+ }
+ const history=(d.notifications||[]).filter(n=>n.read_at);
+ if(history.length){const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Прочитанные уведомления';details.append(summary);for(const n of history){const b=card(details,n.title);if(n.body)line(b,n.body);line(b,dateLabel(n.created_at));}c.append(details);}
+}
 hubNotifications=hubBell;
 const hubOldPage=hubRenderPage;hubRenderPage=function(id){hubOldPage(id);if(id==='adminRequests'&&isAdmin())hubApplications(el('adminApplications'),state.pending||[]);if(id==='guildApplications'&&canApply())hubApplications(el('guildApplicationsList'),state.guild_pending||[]);};
 const hubLastShow=showPage;showPage=function(id){hubLastShow(id);if(activePage()!==id)return;if(id==='adminUsers')hubUsers();if(id==='maintenance')hubMaintenance();};
