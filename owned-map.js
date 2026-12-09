@@ -7,7 +7,7 @@ function project(x,y){return [1000+x-y,1320-.66*(x+y)];}
 function poly(points){return points.map(p=>project(...p).join(',')).join(' ');}
 function view(){const w=2100/zoom,h=1450/zoom;$('ownMapSvg').setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '));}
 function role(){const u=state?.user;return u?.server_role==='owner'||u?.server_role==='admin';}
-function own(){const g=hubGuild();if(!g||g.active===false||!['member','leader','representative'].includes(state?.user.guild_role))return null;const matches=(data?.guilds||[]).filter(m=>normalizeName(m.name)===normalizeName(g.name));return matches.length===1?matches[0]:null;}
+function own(){const g=hubGuild();if(!g||g.active===false||(!role()&&!['member','leader','representative'].includes(state?.user.guild_role)))return null;const matches=(data?.guilds||[]).filter(m=>normalizeName(m.name)===normalizeName(g.name));return matches.length===1?matches[0]:null;}
 function color(g){return /^#[0-9a-f]{6}$/i.test(g||'')?g:'#657381';}
 function draw(){if(!data)return;const layer=$('ownMapSvg');layer.replaceChildren();layer.append(svg('polygon',{points:poly([[0,0],[1000,0],[1000,1000],[0,1000]]),fill:'#3f7f45',stroke:'#659b68','stroke-width':3}));for(let v=100;v<1000;v+=100)for(const p of [[[v,0],[v,1000]],[[0,v],[1000,v]]]){const a=project(...p[0]),b=project(...p[1]);layer.append(svg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#cfe9d2','stroke-opacity':.16,'stroke-width':2}));}layer.append(svg('polygon',{points:poly([[440,440],[560,440],[560,560],[440,560]]),fill:'#7a4b58',stroke:'#ab8390','stroke-width':2}));
 const focus=$('ownMapFocus').checked,query=$('ownMapQuery').value.trim().toLowerCase();
