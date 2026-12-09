@@ -34,3 +34,23 @@ let lastBell=Number(el('hubBellCount').textContent)||0;
 new MutationObserver(()=>{const n=Number(el('hubBellCount').textContent)||0;if(n>lastBell)animateOnce(el('hubBellCount').parentElement,'hub-bell-new');lastBell=n;}).observe(el('hubBellCount'),{childList:true,characterData:true,subtree:true});
 for(const id of ['hubRegisteredPlayers','hubRegisteredGuilds']){const node=el(id);if(node)new MutationObserver(()=>animateOnce(node,'hub-count-change')).observe(node,{childList:true,characterData:true,subtree:true});}
 applyVisualPrefs();
+
+function renderPersonalProfile(){
+ if(!state?.user)return;
+ const u=state.user,g=hubGuild(),member=!!g&&g.active!==false&&u.guild_role!=='none';
+ const nick=u.nickname||u.telegram_name||'Игрок';
+ text('profileNickname',nick);text('profileInitial',Array.from(nick.trim())[0]?.toUpperCase()||'?');
+ const avatar=el('profileAvatar'),initial=el('profileInitial'),photo=tg?.initDataUnsafe?.user?.photo_url||'';
+ if(photo&&/^https:\/\//i.test(photo)){if(avatar.getAttribute('src')!==photo){avatar.onload=()=>{avatar.hidden=false;initial.hidden=true;};avatar.onerror=()=>{avatar.hidden=true;initial.hidden=false;};avatar.src=photo;}}
+ else{avatar.hidden=true;initial.hidden=false;}
+ const role=el('profileOwnRole');role.hidden=u.server_role==='owner';
+ role.textContent=role.hidden?'':(el('hubUserStatus').textContent||'Гость');
+ el('profileGuildSummary').hidden=!member;
+ if(member){text('profileGuildName',g.name);text('profileGuildPosition',[g.league?(g.league.endsWith('лига')?g.league:g.league+' лига'):'',u.guild_position||'Участник'].filter(Boolean).join(' · '));}
+ el('registrationStatus').dataset.registered=String(member);
+ el('profileForts').hidden=!member;el('profileGuildLink').hidden=!member;el('profileApplications').hidden=!member||!canApply();
+}
+el('profileApplications').onclick=()=>showPage('guildApplications');
+const profilePreviousRender=render;render=function(){profilePreviousRender();renderPersonalProfile();};
+const profilePreviousShow=showPage;showPage=function(id){profilePreviousShow(id);if(id==='profile'&&activePage()==='profile')renderPersonalProfile();};
+if(state?.user)renderPersonalProfile();
