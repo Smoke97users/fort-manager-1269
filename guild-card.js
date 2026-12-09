@@ -48,7 +48,7 @@ async function openRolePanel(action='role_list',payload={}){
  try{
   const result=await api(action,payload);area.replaceChildren();
   function form(title,players,positions,action,label){
-   if(!players.length)return;
+   if(!players.length){if(action==='role_request'){const box=card(area,title);line(box,'Нет подходящих участников. Игрок должен зарегистрироваться и состоять в вашей гильдии.');}return;}
    const box=card(area,title);
    const person=document.createElement('select'),position=document.createElement('select');
    person.setAttribute('aria-label','Игрок');position.setAttribute('aria-label','Должность');
@@ -89,6 +89,7 @@ hubRenderMine=function(){
  guildPanelButton(menu,'Чат гильдии','chat',()=>showPage('chatGuild'));
  if(canApply())guildPanelButton(menu,'Набор игроков','board',openGuildRecruitment);
  if(state.user.guild_role==='leader'||isAdmin())guildPanelButton(menu,'Должности и права','admin',()=>openRolePanel());
+ if(state.user.guild_role==='leader')button(c,'Подать заявку на представителя / генерала',()=>openRolePanel(),'full-button');
  if(state.user.guild_role==='leader'||isAdmin())guildPanelButton(menu,'Настройки гильдии','rules',openGuildSettings);
  guildPanelButton(menu,'Статистика','stats',openGuildStatistics);
 };
@@ -98,6 +99,7 @@ async function openGuildMembers(){
   const d=await api('guild_state');if(!el('hubDialog').open||activePage()!=='myGuildHub'||area.firstChild?.querySelector('h3')?.textContent!=='Состав гильдии')return;
   area.replaceChildren();card(area,'Зарегистрированные участники · '+d.members.length);
   for(const p of d.members){const r=card(area,p.nickname);line(r,p.position||'Член гильдии');button(r,'Профиль',()=>{el('hubDialog').close();openPlayer(p.player_id)},'hub-mini');
+   if(state.user.guild_role==='leader'&&p.guild_role!=='leader'&&String(p.player_id)!==String(state.user.telegram_id))button(r,'Подать на должность',()=>openMemberRoleRequest(p),'full-button');
    if(d.can_manage&&p.guild_role==='member'&&String(p.player_id)!==String(state.user.telegram_id))button(r,'Исключить',async()=>{if(confirm('Исключить участника из Alliance Hub?')){if(await hubAction('guild_member_remove',{player_id:p.player_id}))openGuildMembers();}},'hub-mini');
   }
   if(state.user.guild_role!=='leader')button(area,'Покинуть гильдию',async()=>{if(confirm('Покинуть гильдию в Alliance Hub?')){if(await hubAction('guild_leave')){el('hubDialog').close();showPage('profile');}}},'full-button reject-button');
@@ -123,4 +125,11 @@ async function openGuildStatistics(){
  line(b,'Всего: '+own.length+' / '+(g.fort_limit??'Без ограничения'));
  for(let i=1;i<=7;i++){const n=own.filter(f=>Number(f.level)===i).length;line(b,'Уровень '+i+': '+n+' / '+(g.level_limits?.[i]??'Без ограничения'));}
  }catch(e){line(area,e.message);}
+}
+
+function openMemberRoleRequest(p){
+ const area=hubDialog();const box=card(area,'Заявка на должность');line(box,p.nickname);line(box,'Назначение после одобрения администрацией сервера.');
+ const select=document.createElement('select');select.setAttribute('aria-label','Должность');for(const role of ['Представитель','Генерал'])select.add(new Option(role,role));box.append(select);
+ const submit=button(box,'Отправить заявку',async()=>{if(submit.disabled)return;submit.disabled=true;try{await api('role_request',{player:String(p.player_id),position:select.value});area.replaceChildren();line(area,'Заявка отправлена на рассмотрение администрации.');button(area,'Должности и заявки',()=>openRolePanel(),'full-button');button(area,'К составу гильдии',openGuildMembers,'full-button');}catch(e){line(box,e.message);submit.disabled=false;}},'full-button');
+ button(box,'Назад',openGuildMembers,'full-button');
 }
