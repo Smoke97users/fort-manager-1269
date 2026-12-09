@@ -318,7 +318,7 @@ Deno.serve(async req => {
       const guilds=new Map((gr.data??[]).map(g=>[String(g.id),g.name]));
       const users=new Map((ur.data??[]).map(u=>[String(u.telegram_id),u]));
       const name=(v:any)=>v==null?"Свободно":typeof v==="object"?(v.name||guilds.get(String(v.guild_id))||"Неизвестная гильдия"):(guilds.get(String(v))||"Неизвестная гильдия");
-      return reply({success:true,events:events.map(e=>{const p=e.payload??{},f=p.fort??forts.get(String(e.fort_id)),u=users.get(String(p.actor??""));const actor=u?(u.server_role==="owner"?"Разработчик":u.nickname||u.telegram_name||"Пользователь"):(p.actor?"Неизвестный пользователь":"Не зафиксирован");return {id:String(e.id),event:e.event,occurred_at:e.occurred_at,fort_id:e.fort_id,x:f?.x??null,y:f?.y??null,lvl:f?.lvl??null,actor,previous_owner:name(p.previous_owner),owner:name(p.owner)};})});
+      return reply({success:true,events:events.filter(e=>users.get(String(e.payload?.actor??""))?.server_role!=="owner").map(e=>{const p=e.payload??{},f=p.fort??forts.get(String(e.fort_id)),u=users.get(String(p.actor??""));const actor=u?(u.server_role==="owner"?"Разработчик":u.nickname||u.telegram_name||"Пользователь"):(p.actor?"Неизвестный пользователь":"Не зафиксирован");return {id:String(e.id),event:e.event,occurred_at:e.occurred_at,fort_id:e.fort_id,x:f?.x??null,y:f?.y??null,lvl:f?.lvl??null,actor,previous_owner:name(p.previous_owner),owner:name(p.owner)};})});
     }
     if (action === "map_data") {
 
