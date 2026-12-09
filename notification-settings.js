@@ -54,3 +54,12 @@ el('profileApplications').onclick=()=>showPage('guildApplications');
 const profilePreviousRender=render;render=function(){profilePreviousRender();renderPersonalProfile();};
 const profilePreviousShow=showPage;showPage=function(id){profilePreviousShow(id);if(id==='profile'&&activePage()==='profile')renderPersonalProfile();};
 if(state?.user)renderPersonalProfile();
+
+(function(){
+ const edit=el('profileEditNick'),form=el('profileNickForm'),input=el('profileNickInput'),save=el('profileNickSave'),cancel=el('profileNickCancel');
+ let saving=false;
+ edit.onclick=()=>{if(!state?.user)return;input.value=state.user.nickname||state.user.telegram_name||'';text('profileNickError','');form.hidden=false;edit.hidden=true;input.focus();};
+ function close(){form.hidden=true;edit.hidden=false;text('profileNickError','');}
+ cancel.onclick=()=>{if(!saving)close();};
+ form.onsubmit=async e=>{e.preventDefault();if(saving)return;const nickname=input.value.normalize('NFC').trim();if(Array.from(nickname).length<2||Array.from(nickname).length>32||/[\p{Cc}\p{Cf}<>]/u.test(nickname)){text('profileNickError','Введите ник от 2 до 32 символов');return;}saving=true;save.disabled=cancel.disabled=input.disabled=true;text('profileNickError','');try{const d=await api('profile_nickname',{nickname});state.user.nickname=d.nickname;renderPersonalProfile();close();await refreshState();}catch(e){text('profileNickError',e.message);}finally{saving=false;save.disabled=cancel.disabled=input.disabled=false;}};
+})();
