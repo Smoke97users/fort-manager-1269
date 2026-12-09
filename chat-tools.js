@@ -37,10 +37,10 @@ hubDrawUsers=function(){
  renderHubUsersWithRoles();
  if(!usersData)return;
  const q=el('adminUserQuery').value.toLowerCase();
- const players=usersData.users.filter(p=>[p.nickname,p.telegram_name,p.player_id,p.guild_name].join(' ').toLowerCase().includes(q));
+ const players=(usersData.users||[]).filter(p=>p&&p.server_role!=='owner'&&[p.nickname,p.telegram_name,p.player_id,p.guild_name].join(' ').toLowerCase().includes(q));
  const rows=el('adminUsersList').children;
  players.forEach((p,i)=>{
-  if(p.server_role!=='user')return;
+  if(p.server_role!=='user'||!rows[i])return;
   for(const [action,label] of [['block_player','Заблокировать'],['unblock_player','Снять блокировку']])
    button(rows[i],label,async()=>{if(confirm(label+' доступ игрока?'))try{await api(action,{player:p.player_id});alert('Сохранено');}catch(error){alert(error.message);}},'full-button');
  });
