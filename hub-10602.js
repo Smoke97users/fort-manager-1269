@@ -90,7 +90,7 @@ function hubDrawNotifications(d){
  if(Number(d.unread)>0)button(c,'Прочитать все ('+d.unread+')',()=>hubMarkNotice(null),'full-button');
  else line(c,'Новых уведомлений нет.');
  for(const n of unread){
-  const b=card(c,'● '+n.title);if(n.body)line(b,n.body);line(b,dateLabel(n.created_at));
+  const b=card(c,'● '+n.title);b.classList.add('notice-unread');if(n.body)line(b,n.body);line(b,dateLabel(n.created_at));
   const read=button(b,'Отметить прочитанным',async()=>{read.disabled=true;if(!await hubMarkNotice(n.id))read.disabled=false;},'hub-mini');
   const page={admin_applications:'adminRequests',guild_applications:'guildApplications',news:'news',profile:'profile',chatHub:'chatHub'}[n.target?.page];
   const canOpen=!['role_request','role_decision','guild_position','poll','diplomacy'].includes(n.kind)&&(page||['case','ranking','rank_reminder'].includes(n.kind));
