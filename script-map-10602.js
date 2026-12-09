@@ -245,7 +245,7 @@ let ruleImages = {};
 const fortSeasonAllocation=[
  {id:'gold',ru:'Золотая лига',en:'Gold league',shortRu:'Золото',shortEn:'Gold',color:'#e6c36b',levels:[5,5,5,5,4,3],capital:true},
  {id:'silver',ru:'Серебряная лига',en:'Silver league',shortRu:'Серебро',shortEn:'Silver',color:'#c4d2e5',levels:[11,11,5,2,0,0]},
- {id:'bronze',ru:'Бронзовая лига',en:'Bronze league',shortRu:'Бронза',shortEn:'Bronze',color:'#df9a61',levels:[21,4,0,0,0,0]}
+ {id:'bronze',ru:'Бронзовая лига',en:'Bronze league',shortRu:'Бронза',shortEn:'Bronze',color:'#df9a61',levels:[22,6,0,0,0,0]}
 ];
 function renderFortAllocation(lang){
  const root=el('fortAllocation');if(!root)return;
@@ -263,8 +263,8 @@ function renderFortAllocation(lang){
   g.levels.forEach((n,i)=>{if(!n)return;const row=node(b,'div',null,'allocation-row');node(row,'span',english?'Level '+(i+1):(i+1)+' уровень');const track=node(row,'span',null,'allocation-track');node(track,'i',null,'allocation-fill').style.width=(n/Math.max(...g.levels)*100)+'%';node(row,'strong',String(n));});
   if(g.capital)node(b,'p',english?'Capital belongs to the Gold league':'Столица — за Золотом','capital-note');
  }
- const reserve=section('reserve',english?'Unallocated forts · 5':'Нераспределённые форты · 5','#82d8a2');
- [1,2,2].forEach((n,i)=>{const row=node(reserve,'div',null,'allocation-row');node(row,'span',english?'Level '+(i+1):(i+1)+' уровень');const track=node(row,'span',null,'allocation-track');node(track,'i',null,'allocation-fill').style.width=(n/2*100)+'%';node(row,'strong',String(n));});
+ const reserve=section('reserve',english?'Unallocated forts · 2':'Нераспределённые форты · 2','#82d8a2');
+ [0,0,2].forEach((n,i)=>{if(!n)return;const row=node(reserve,'div',null,'allocation-row');node(row,'span',english?'Level '+(i+1):(i+1)+' уровень');const track=node(row,'span',null,'allocation-track');node(track,'i',null,'allocation-fill').style.width=(n/2*100)+'%';node(row,'strong',String(n));});
  node(reserve,'p',english?'League allocation pending approval.':'Распределение между лигами требует согласования.','allocation-note');
  const general=section('general',english?'Rules for all leagues':'Правила для всех лиг','#e6c27a');
  node(general,'p',english?'Do not capture more than one fort of the same level.':'Не захватываем больше одного форта одного номинала (уровня).');
@@ -272,7 +272,7 @@ function renderFortAllocation(lang){
  node(root,'h3',english?'Season totals':'Итого за сезон');
  const totals=node(root,'div',null,'allocation-total');
  for(const g of fortSeasonAllocation){const b=node(totals,'div');b.style.setProperty('--league-color',g.color);node(b,'span',english?g.shortEn:g.shortRu);node(b,'strong',String(g.levels.reduce((a,b)=>a+b,0)));node(b,'span',g.capital?(english?'+ Capital':'+ Столица'):(english?'Forts':'Фортов'));}
- node(root,'p',english?'Map total: 86 forts + Capital = 87 territories. Allocated: 81 forts + Capital; unallocated: 5 forts.':'Всего на карте: 86 фортов + Столица = 87 территорий. Распределено: 81 форт + Столица; не распределено: 5 фортов.','allocation-note');
+ node(root,'p',english?'Map total: 86 forts + Capital = 87 territories. Allocated: 84 forts + Capital; unallocated: 2 level-3 forts.':'Всего на карте: 86 фортов + Столица = 87 территорий. Распределено: 84 форта + Столица; не распределено: 2 форта 3-го уровня.','allocation-note');
 }
 
 function displayRules() {
