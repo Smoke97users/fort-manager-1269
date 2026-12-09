@@ -523,6 +523,8 @@ Deno.serve(async req => {
 
     if (["poll_list", "poll_create", "poll_vote"].includes(action)) {
       rpc = "fm_council";
+    } else if (["server_grant_set","server_grant_list"].includes(action)) {
+      rpc = "fm_server_grants";
     } else if (["block_player","unblock_player","chat_pin","chat_unpin","chat_pinned"].includes(action)) {
       rpc = "fm_moderation";
     } else if (["card_read","card_save"].includes(action)) {
@@ -551,6 +553,9 @@ Deno.serve(async req => {
       rpc = "fm_maintenance_v106";
     }
 
+    if (action === "admin_role_set") {
+      return reply({error:"Обновите приложение для раздельного управления полномочиями"},409);
+    }
     if (!rpc) {
       return reply({ error: "Неизвестная команда" }, 400);
     }
