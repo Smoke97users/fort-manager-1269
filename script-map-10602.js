@@ -284,7 +284,7 @@ function renderChat(id,items,force=false){
  if(!items.length)line(c,'Пока нет сообщений. Начните общение!');
  for(const m of items){const dt=new Date(m.created_at),day=dt.toLocaleDateString('ru-RU');if(day!==lastDay){const sep=document.createElement('div');sep.className='chat-day';sep.textContent=day;c.append(sep);lastDay=day;}
  const row=document.createElement('div');row.className='bubble-row'+(m.mine?' own':'');const bubble=document.createElement('div');bubble.className='bubble';
- const author=button(bubble,m.author,()=>openPlayer(m.player_id),'bubble-author');const guild=document.createElement('div');guild.className='bubble-guild';guild.textContent=m.guild_name|| (m.role==='guest'?'Гость':'');guildColor(guild,m.guild_color);bubble.append(guild);
+ const author=button(bubble,m.author,()=>openPlayer(m.player_id),'bubble-author');const authorColors={admin:'#58ce78',moderator:'#c18af5',leader:'#65aaff',representative:'#efc16b'};author.style.color=Object.hasOwn(authorColors,m.author_style)?authorColors[m.author_style]:'#ffffff';const guild=document.createElement('div');guild.className='bubble-guild';guild.textContent=m.guild_name|| (m.role==='guest'?'Гость':'');guildColor(guild,m.guild_color);bubble.append(guild);
  if(m.reply_to){const quote=document.createElement('div');quote.className='chat-quote';quote.textContent=m.reply_body||'Сообщение недоступно';bubble.append(quote);}
  const content=document.createElement('div');content.className='bubble-content';content.textContent=m.body;bubble.append(content);
  const reactions=document.createElement('div');reactions.className='reaction-row';for(const r of m.reactions||[])button(reactions,r.emoji+' '+r.count,()=>reactChat(id,m.id,r.emoji),r.mine?'reacted':'');bubble.append(reactions);
