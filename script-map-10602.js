@@ -236,6 +236,36 @@ el('newsForm').onsubmit=async event=>{
 };
 let ruleTexts = {};
 let ruleImages = {};
+const fortSeasonAllocation=[
+ {id:'gold',ru:'Золотая лига',en:'Gold league',shortRu:'Золото',shortEn:'Gold',color:'#e6c36b',levels:[5,5,5,5,4,3],capital:true},
+ {id:'silver',ru:'Серебряная лига',en:'Silver league',shortRu:'Серебро',shortEn:'Silver',color:'#c4d2e5',levels:[11,11,5,2,0,0]},
+ {id:'bronze',ru:'Бронзовая лига',en:'Bronze league',shortRu:'Бронза',shortEn:'Bronze',color:'#df9a61',levels:[21,4,0,0,0,0]}
+];
+function renderFortAllocation(lang){
+ const root=el('fortAllocation');if(!root)return;
+ const english=lang==='en',opened=new Map([...root.querySelectorAll('details')].map(d=>[d.dataset.section,d.open]));
+ root.replaceChildren();
+ const node=(parent,tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;parent.append(e);return e;};
+ node(root,'h3',english?'Seasonal fort allocation':'Распределение фортов по сезонам');
+ function section(id,title,color){
+  const d=node(root,'details',null,'league-rule');d.dataset.section=id;d.open=opened.has(id)?opened.get(id):true;d.style.setProperty('--league-color',color);
+  node(d,'summary',title);return node(d,'div',null,'allocation-body');
+ }
+ for(const g of fortSeasonAllocation){
+  const total=g.levels.reduce((a,b)=>a+b,0), name=english?g.en:g.ru;
+  const b=section(g.id,name+' · '+total+(g.capital?(english?' + Capital':' + Столица'):''),g.color);
+  g.levels.forEach((n,i)=>{if(!n)return;const row=node(b,'div',null,'allocation-row');node(row,'span',english?'Level '+(i+1):(i+1)+' уровень');const track=node(row,'span',null,'allocation-track');node(track,'i',null,'allocation-fill').style.width=(n/Math.max(...g.levels)*100)+'%';node(row,'strong',String(n));});
+  if(g.capital)node(b,'p',english?'Capital belongs to the Gold league':'Столица — за Золотом','capital-note');
+ }
+ const general=section('general',english?'Rules for all leagues':'Правила для всех лиг','#e6c27a');
+ node(general,'p',english?'Do not capture more than one fort of the same level.':'Не захватываем больше одного форта одного номинала (уровня).');
+ node(general,'p',english?'Exception: within the same league, a guild that captures a higher-level fort may yield a lower-level fort to another guild in its league.':'Исключение: в пределах лиги гильдия, захватившая форт более высокого уровня, может уступить форт более низкого уровня другой гильдии своей лиги.');
+ node(root,'h3',english?'Season totals':'Итого за сезон');
+ const totals=node(root,'div',null,'allocation-total');
+ for(const g of fortSeasonAllocation){const b=node(totals,'div');b.style.setProperty('--league-color',g.color);node(b,'span',english?g.shortEn:g.shortRu);node(b,'strong',String(g.levels.reduce((a,b)=>a+b,0)));node(b,'span',g.capital?(english?'+ Capital':'+ Столица'):(english?'Forts':'Фортов'));}
+ node(root,'p',english?'The published allocation covers 81 forts plus the Capital. Five of the 87 map territories are not specified in these rules.':'В правилах распределён 81 форт + Столица. Для пяти из 87 территорий карты распределение не указано.','allocation-note');
+}
+
 function displayRules() {
  const lang = el('ruleLanguage').value;
  const english = lang === 'en';
@@ -243,7 +273,8 @@ function displayRules() {
  text('mineRulesHeading', english ? 'Mine attack rules' : 'Правила атаки на шахты');
  text('fortRulesHeading', english ? 'Fort attack rules' : 'Правила атаки на форты');
  text('mineRulesText', ruleTexts['mines_' + lang] || empty);
- text('rulesText', ruleTexts['forts_' + lang] || empty);
+ renderFortAllocation(lang);
+ text('rulesText', ruleTexts['forts_' + lang] || '');
  for(const [section,id] of [['mines','mineRulesText'],['forts','rulesText']]){
   const source=ruleImages[section+'_'+lang];if(!source)continue;
   const image=document.createElement('img');image.src=source;image.alt=english?'Rule illustration':'Изображение к правилам';image.style.cssText='display:block;max-width:100%;height:auto';el(id).append(image);
@@ -254,6 +285,7 @@ function editRule() {
  el('rulesEdit').value = ruleTexts[el('ruleField').value] || '';
 }
 el('ruleLanguage').onchange = displayRules;
+renderFortAllocation(el('ruleLanguage').value);
 el('ruleField').onchange = editRule;
 el('rulesForm').onsubmit = async event => {
  event.preventDefault();
