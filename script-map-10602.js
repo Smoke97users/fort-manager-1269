@@ -9,11 +9,11 @@ function showPage(id){
  if(['adminRequests','admin','mapSettings','fortAdmin','territories','manageGuilds','editGuild','archive','fortEdit','bulkForts','contentAdmin'].includes(id)&&state?.user.role!=='admin')return;
  if(unavailable.includes(id)){alert('Этот раздел будет подключён в следующем обновлении.');return;}
  if(['application','fortAdmin','fortEdit','bulkForts'].includes(id))return;
- if(id==='chatReps'&&!canApply()&&state?.user.role!=='admin')return alert('Нет доступа');
+
  const target=el(id);if(!target)return;
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));target.classList.add('active');document.body.dataset.page=id;updateNav(id);window.scrollTo(0,0);document.body.classList.toggle('chat-open',isChat(id));if(isChat(id)){if(id==='chatDirect'){el(id+'List').replaceChildren();chatSignatures.delete(id);}text(id+'Status','Подключение…');el(id+'Bottom').hidden=true;}
  if(mapPages.has(id)){if(id==='territories'){renderFilters();renderTerritories();}refreshMap();}
- if(['manageGuilds','archive','contentAdmin','news','rules','chatPublic','chatReps','chatDirect','chatGuild'].includes(id))loadPage(id); if(id==='chatHub')loadThreads();if(id==='board')loadBoard();
+ if(['manageGuilds','archive','contentAdmin','news','rules','chatPublic','chatReps','chatDirect','chatGuild'].includes(id))loadPage(id); if(id==='chatHub')loadThreads();if(id==='chatReps')loadRepresentativeDirectory();if(id==='board')loadBoard();
 }
 function text(id,v){el(id).textContent=v;}
 function line(parent,value){const p=document.createElement('p');p.textContent=value;parent.append(p);}
@@ -49,7 +49,7 @@ async function run(action='state',payload={}){
  }catch(e){text('connection','Ошибка: '+e.message);if(action!=='state')alert(e.message);return false;}finally{busy=false;}
 }
 function refreshState(){return run('state',{});}
-function render(){const u=state.user,r=state.registration,g=state.guilds.find(a=>a.id===u.guild_id);text('telegramName',u.telegram_name||'—');text('guildHeading',u.role==='admin'?'Сервер 1269':'Моя гильдия');text('myGuild',u.role==='admin'&&!g?'Управление сервером':g?.name||r?.guild_name||'Не зарегистрирована');document.body.dataset.role=u.role;text('myRole',u.role==='admin'?'Администратор':u.role==='representative'?'Представитель гильдии':r?.status==='pending'?'Ожидает подтверждения':'Гость');text('registrationStatus',r?.status==='pending'?'Заявка ожидает подтверждения':r?.status==='rejected'?'Заявка отклонена':u.role==='representative'?'Регистрация подтверждена':u.role==='admin'?'Администратор':'Вы не зарегистрированы');el('adminButton').hidden=u.role!=='admin';el('applicationButton').hidden=false;text('applicationButton',u.role==='admin'?'Панель администратора':canApply()?'Открыть карту':u.role==='representative'?'Гильдия неактивна':r?.status==='pending'?'Ожидает подтверждения':'Зарегистрироваться');el('privateChatButton').hidden=!(canApply()||u.role==='admin');el('chatSwitchPrivate').hidden=el('privateChatButton').hidden;if(activePage()==='chatReps'&&el('privateChatButton').hidden)showPage('home');text('myFortsButton','Мои форты');text('myFortsTitle','Мои форты');const details=el('profileDetails');details.replaceChildren();if(r){line(details,'Игрок: '+r.nickname);line(details,'Гильдия: '+(g?.name||r.guild_name));line(details,'Лига: '+(g?.league||r.league));line(details,'Место за предыдущую неделю: '+(g?.rank??r.guild_rank));line(details,'Должность: '+r.guild_position);}renderGuilds();renderAdmin();el('hubReps').hidden=!(canApply()||isAdmin());}
+function render(){const u=state.user,r=state.registration,g=state.guilds.find(a=>a.id===u.guild_id);text('telegramName',u.telegram_name||'—');text('guildHeading',u.role==='admin'?'Сервер 1269':'Моя гильдия');text('myGuild',u.role==='admin'&&!g?'Управление сервером':g?.name||r?.guild_name||'Не зарегистрирована');document.body.dataset.role=u.role;text('myRole',u.role==='admin'?'Администратор':u.role==='representative'?'Представитель гильдии':r?.status==='pending'?'Ожидает подтверждения':'Гость');text('registrationStatus',r?.status==='pending'?'Заявка ожидает подтверждения':r?.status==='rejected'?'Заявка отклонена':u.role==='representative'?'Регистрация подтверждена':u.role==='admin'?'Администратор':'Вы не зарегистрированы');el('adminButton').hidden=u.role!=='admin';el('applicationButton').hidden=false;text('applicationButton',u.role==='admin'?'Панель администратора':canApply()?'Открыть карту':u.role==='representative'?'Гильдия неактивна':r?.status==='pending'?'Ожидает подтверждения':'Зарегистрироваться');el('privateChatButton').hidden=!(canApply()||u.role==='admin');el('chatSwitchPrivate').hidden=false;el('chatSwitchPrivate').textContent='☷';el('chatSwitchPrivate').setAttribute('aria-label','Представители гильдий');text('myFortsButton','Мои форты');text('myFortsTitle','Мои форты');const details=el('profileDetails');details.replaceChildren();if(r){line(details,'Игрок: '+r.nickname);line(details,'Гильдия: '+(g?.name||r.guild_name));line(details,'Лига: '+(g?.league||r.league));line(details,'Место за предыдущую неделю: '+(g?.rank??r.guild_rank));line(details,'Должность: '+r.guild_position);}renderGuilds();renderAdmin();el('hubReps').hidden=!(canApply()||isAdmin());}
 function mapStatus(parent){const p=document.createElement('p');p.className='map-status';const t=mapSync?.last_full_sync;p.textContent=mapError?'Не удалось обновить карту: '+mapError+(fortsLoaded?' · показаны последние полученные данные':''):fortsLoaded?'Данные карты · проверено '+new Date(mapLoadedAt).toLocaleTimeString('ru-RU')+(t?' · полная сверка '+dateLabel(t):''):'Загрузка карты…';parent.append(p);}
 // V10.5.7 — guild league dropdowns; map rank is not a league.
 function guildLeague(value){const s=normalizeName(value);if(/^(золотая(?: лига)?|gold(?: league)?)$/.test(s))return 'Золотая';if(/^(серебряная(?: лига)?|silver(?: league)?)$/.test(s))return 'Серебряная';if(/^(бронзовая(?: лига)?|bronze(?: league)?)$/.test(s))return 'Бронзовая';if(/^(квалификационная(?: лига)?|qualifying(?: league)?|qualification(?: league)?)$/.test(s))return 'Квалификационная';return 'unknown';}
@@ -298,7 +298,7 @@ el('rulesForm').onsubmit = async event => {
   await manageAction('rule_update',data);
  }catch(error){alert(error.message)}finally{if(submit)submit.disabled=false;}
 };
-const isChat=id=>['chatPublic','chatReps','chatDirect','chatGuild'].includes(id);
+const isChat=id=>['chatPublic','chatDirect','chatGuild'].includes(id);
 const chatSignatures=new Map(), replyTargets=new Map(), readMarks=new Map();let chatReading=false,chatSending=false,chatEpoch=0, directPeer=null,profileBack='chatHub';
 const roomOf=id=>id==='chatPublic'?'public':id==='chatReps'?'representatives':id==='chatGuild'?'guild':'direct';
 const chatPayload=(id,extra={})=>({room:roomOf(id),...(id==='chatDirect'?{player_id:directPeer}:{}),...extra});
@@ -329,11 +329,42 @@ async function pollChat(id){if(!state||chatReading||chatSending||activePage()!==
 async function sendChat(e,room,id){e.preventDefault();if(!state||chatSending)return;const input=el(id+'Input'),body=input.value.trim();if(!body)return;chatSending=true;chatEpoch++;const submit=e.target.querySelector('button[type=submit]');submit.disabled=true;const payload=chatPayload(id,{body,reply_to:replyTargets.get(id)||null});try{const d=await api('chat_send',payload);if(id!=='chatDirect'||payload.player_id===directPeer){if(input.value.trim()===body){input.value='';input.style.height='';}setReply(id,null);if(activePage()===id){renderChat(id,d.messages,true);text(id+'Status','Сообщение отправлено');}}}catch(err){text(id+'Status',err.message);}finally{chatSending=false;submit.disabled=false;}}
 for(const id of ['chatPublic','chatReps','chatDirect','chatGuild']){const c=el(id+'List'),input=el(id+'Input');c.addEventListener('scroll',()=>{if(c.scrollHeight-c.scrollTop-c.clientHeight<100){el(id+'Bottom').hidden=true;markChat(id);}});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(100,input.scrollHeight)+'px';});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();input.form.requestSubmit();}});}
 setInterval(()=>{const id=activePage();if(isChat(id))pollChat(id);},5000);
-async function updateSocial(){if(!state||document.hidden)return;try{const d=await api('social_state');updateRoomTabs(d);for(const [id,n] of [['publicUnread',d.public_unread],['repsUnread',d.representatives_unread],['newsUnread',d.news_unread],['guildUnread',d.guild_unread],['chatUnread',Number(d.public_unread)+Number(d.representatives_unread)+Number(d.direct_unread)+Number(d.guild_unread||0)]]){text(id,n>0?(n>99?'99+':String(n)):'');el(id).className=n>0?'unread-badge':'';}}catch(e){console.warn('Social state unavailable',e.message);}}
+async function updateSocial(){if(!state||document.hidden)return;try{const d=await api('social_state');updateRoomTabs(d);for(const [id,n] of [['publicUnread',d.public_unread],['repsUnread',d.representatives_unread],['newsUnread',d.news_unread],['guildUnread',d.guild_unread],['chatUnread',Number(d.public_unread)+Number(d.direct_unread)+Number(d.guild_unread||0)]]){text(id,n>0?(n>99?'99+':String(n)):'');el(id).className=n>0?'unread-badge':'';}}catch(e){console.warn('Social state unavailable',e.message);}}
 setInterval(updateSocial,20000);
 function openDirect(id,name){if(String(state?.user.telegram_id)===String(id))return;chatEpoch++;directPeer=String(id);el('chatDirectInput').value='';setReply('chatDirect',null);text('directTitle',name||'Личные сообщения');showPage('chatDirect');pollChat('chatDirect');}
 async function openPlayer(id){if(!id)return;profileBack=activePage()||'chatHub';showPage('playerProfile');const c=el('playerDetails');c.replaceChildren();line(c,'Загрузка…');try{const d=await api('player_profile',{player_id:id});if(activePage()!=='playerProfile')return;const p=d.profile;c.replaceChildren();const box=card(c,p.nickname);line(box,p.guild_name||'Без гильдии');line(box,[p.league,p.position].filter(Boolean).join(' · '));if(String(id)!==String(state.user.telegram_id))button(box,'Написать сообщение',()=>openDirect(id,p.nickname),'full-button');}catch(e){c.replaceChildren();line(c,e.message);}}
-async function loadThreads(){if(!state)return;updateSocial();const c=el('threads');try{const d=await api('dm_threads');if(activePage()!=='chatHub')return;c.replaceChildren();if(!d.threads.length)line(c,'Личных переписок пока нет.');for(const t of d.threads){const box=card(c,t.nickname+(t.guild_name?' · '+t.guild_name:''));line(box,t.body);button(box,'Открыть'+(Number(t.unread)>0?' · '+t.unread+' новых':''),()=>openDirect(t.player_id,t.nickname),'full-button');}}catch(e){c.replaceChildren();line(c,e.message);}}
+const chatDirectoryColors={admin:'#58ce78',moderator:'#c18af5',leader:'#65aaff',representative:'#efc16b'};
+let representativeDirectory=[],directoryTicket=0,threadsTicket=0;
+function chatPersonRow(parent,p,thread=false){
+ const b=document.createElement('button');b.type='button';b.className='chat-person';
+ const body=document.createElement('span');body.className='person-body';
+ const name=document.createElement('span');name.className='person-name';name.textContent=p.nickname;name.style.color=chatDirectoryColors[p.author_style]||'#fff';body.append(name);
+ const sub=document.createElement('span');sub.className='person-sub';sub.textContent=[p.guild_name,p.position].filter(Boolean).join(' · ');if(sub.textContent)body.append(sub);
+ if(thread){const preview=document.createElement('span');preview.className='person-preview';preview.textContent=p.body||'';body.append(preview);}
+ b.append(body);const side=document.createElement('span');side.className='person-side';
+ if(thread&&p.created_at){const time=document.createElement('span');time.className='person-time';const d=new Date(p.created_at);time.textContent=d.toDateString()===new Date().toDateString()?d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});side.append(time);}
+ if(thread&&Number(p.unread)>0){const count=document.createElement('span');count.className='person-count';count.textContent=Number(p.unread)>99?'99+':String(p.unread);side.append(count);}
+ else{const arrow=document.createElement('span');arrow.className='person-arrow';arrow.textContent='›';side.append(arrow);}
+ b.append(side);b.onclick=()=>openDirect(p.player_id,p.nickname);parent.append(b);
+}
+function drawRepresentativeDirectory(){
+ const c=el('representativeDirectory'),q=el('representativeQuery').value.trim().toLocaleLowerCase('ru');c.replaceChildren();
+ const list=representativeDirectory.filter(p=>[p.nickname,p.guild_name,p.position].join(' ').toLocaleLowerCase('ru').includes(q));
+ if(!list.length){const p=document.createElement('p');p.className='chat-empty';p.textContent=q?'Представители не найдены.':'Пока нет зарегистрированных представителей.';c.append(p);return;}
+ let guild=null;for(const p of list){if(guild!==p.guild_name){guild=p.guild_name;const h=document.createElement('h3');h.className='chat-directory-group';h.textContent=guild;c.append(h);}chatPersonRow(c,p);}
+}
+async function loadRepresentativeDirectory(){
+ if(!state)return;const ticket=++directoryTicket,c=el('representativeDirectory');c.replaceChildren();line(c,'Загрузка…');
+ try{const d=await api('player_search',{directory:'representatives'});if(ticket!==directoryTicket||activePage()!=='chatReps')return;representativeDirectory=Array.isArray(d.players)?d.players:[];drawRepresentativeDirectory();}
+ catch(e){if(ticket===directoryTicket&&activePage()==='chatReps'){c.replaceChildren();line(c,e.message);}}
+}
+el('representativeQuery').addEventListener('input',drawRepresentativeDirectory);
+async function loadThreads(){
+ if(!state)return;const ticket=++threadsTicket,c=el('threads');updateSocial();
+ try{const d=await api('dm_threads');if(ticket!==threadsTicket||activePage()!=='chatHub')return;c.replaceChildren();if(!d.threads.length){const p=document.createElement('p');p.className='chat-empty';p.textContent='Пока нет переписок. Диалоги появятся после первого сообщения.';c.append(p);}for(const t of d.threads)chatPersonRow(c,t,true);}
+ catch(e){if(ticket===threadsTicket&&activePage()==='chatHub'){c.replaceChildren();line(c,e.message);}}
+}
+setInterval(()=>{if(activePage()==='chatHub'&&!document.hidden)loadThreads();},15000);
 el('playerSearch').onsubmit=async e=>{e.preventDefault();const c=el('playerResults');c.replaceChildren();try{const d=await api('player_search',{query:el('playerQuery').value.trim()});if(!d.players.length)line(c,'Игроки не найдены');for(const p of d.players){const box=card(c,p.nickname);line(box,p.guild_name||'Без гильдии');button(box,'Профиль',()=>openPlayer(p.player_id));button(box,'Написать',()=>openDirect(p.player_id,p.nickname));}}catch(err){line(c,err.message);}};
 let ads=[],editingAd=null;
 async function loadBoard(){if(!state)return;try{const d=await api('board_list');if(activePage()!=='board')return;ads=d.ads;renderBoard();}catch(e){el('boardList').replaceChildren();line(el('boardList'),e.message);}}
