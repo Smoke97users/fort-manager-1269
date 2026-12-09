@@ -385,7 +385,7 @@ function resizeChat(){const v=window.visualViewport;document.documentElement.sty
 window.visualViewport?.addEventListener('resize',resizeChat);window.addEventListener('resize',resizeChat);resizeChat();
 
 
-function updateNav(id){const tab=['chatHub','chatPublic','chatReps','chatDirect'].includes(id)?'chatHub':id==='news'?'news':['profile','playerProfile','registration'].includes(id)?'profile':'home';document.querySelectorAll('nav [data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('selected',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+function updateNav(id){const tab=['chatHub','chatPublic','chatReps','chatDirect'].includes(id)?'chatHub':id==='settings'?'settings':['profile','playerProfile','registration'].includes(id)?'profile':'home';document.querySelectorAll('nav [data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('selected',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 
 let hubPresenceBusy=false;
 async function refreshHubPresence(){if(!state||document.hidden||hubPresenceBusy)return;hubPresenceBusy=true;try{const d=await api('social_state',{presence:true});if(Number.isFinite(Number(d.online))&&d.online!=null)text('hubOnline','● '+d.online+' онлайн');if(d.registered_players!=null)text('hubRegisteredPlayers',String(d.registered_players));if(d.registered_guilds!=null)text('hubRegisteredGuilds',String(d.registered_guilds));}catch(e){text('hubOnline','● —');}finally{hubPresenceBusy=false;}}
