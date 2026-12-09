@@ -12,6 +12,25 @@ snowToggle.onchange=()=>{hubWrite('snow-enabled',snowToggle.checked);refreshSnow
 function drawPushSetting(message){pushToggle.checked=pushEnabled;pushToggle.disabled=pushBusy;text('pushSettingStatus',message||(pushEnabled?'Уведомления включены.':'Уведомления выключены.'));}
 async function loadPushSetting(){const ticket=++pushLoadTicket;if(pushBusy)return;pushBusy=true;drawPushSetting('Загрузка настроек…');try{const d=await api('push_pref');if(ticket!==pushLoadTicket)return;pushEnabled=d.enabled===true;pushBusy=false;drawPushSetting();}catch(e){if(ticket===pushLoadTicket){pushBusy=false;drawPushSetting(e.message);}}}
 pushToggle.onchange=async()=>{if(pushBusy){pushToggle.checked=pushEnabled;return;}const wanted=pushToggle.checked;pushBusy=true;drawPushSetting('Сохранение…');let message;try{if(wanted){if(!tg?.requestWriteAccess)throw Error('Эта версия Telegram не поддерживает запрос разрешения.');const allowed=await new Promise(resolve=>tg.requestWriteAccess(resolve));if(!allowed)throw Error('Разрешение на сообщения от бота не предоставлено.');}const d=await api('push_pref',{enabled:wanted});pushEnabled=d.enabled===true;}catch(e){message=e.message;}finally{pushBusy=false;drawPushSetting(message);}};
-const settingsShowPage=showPage;showPage=function(id){settingsShowPage(id);if(activePage()!==id)return;refreshSnow();if(id==='settings')loadPushSetting();};
-const settingsRender=render;render=function(){settingsRender();refreshSnow();};
+
+
 document.addEventListener('visibilitychange',refreshSnow);refreshSnow();
+
+const visualPrefs={animationSetting:['animations',true,'hub-animate'],compactSetting:['compact',false,'hub-compact'],largeTextSetting:['large-text',false,'hub-large-text']};
+function applyVisualPrefs(){for(const [id,[key,fallback,cls]] of Object.entries(visualPrefs)){const v=hubRead(key,fallback)===true;el(id).checked=v;document.body.classList.toggle(cls,v);}}
+for(const [id,[key]] of Object.entries(visualPrefs))el(id).onchange=()=>{hubWrite(key,el(id).checked);applyVisualPrefs();};
+const accountPrefs={block_dm:false,hide_online:false,push_dm:true,push_news:true,push_apps:true,push_cases:true,push_forts:true};
+let currentPrefs={},accountBusy=false,accountLoaded=false;
+function drawAccountPrefs(message=''){for(const [id,defaultValue] of Object.entries(accountPrefs)){el(id).checked=currentPrefs[id]??defaultValue;el(id).disabled=accountBusy||!accountLoaded;}text('personalSettingStatus',message);}
+async function loadAccountPrefs(patch){if(accountBusy)return;accountBusy=true;drawAccountPrefs('Загрузка…');try{const d=await api('social_state',{settings:true,...(patch?{patch}: {})});currentPrefs=d.prefs||{};accountLoaded=true;drawAccountPrefs(patch?'Сохранено':'');}catch(e){drawAccountPrefs(e.message);}finally{accountBusy=false;for(const id of Object.keys(accountPrefs))el(id).disabled=!accountLoaded;}}
+for(const id of Object.keys(accountPrefs))el(id).onchange=()=>loadAccountPrefs({[id]:el(id).checked});
+el('settingsRefresh').onclick=async()=>{try{await refreshState();await loadAccountPrefs();await loadPushSetting();text('personalSettingStatus','Данные обновлены');}catch(e){text('personalSettingStatus',e.message);}};
+el('settingsReload').onclick=()=>location.reload();
+el('settingsReset').onclick=()=>{if(!confirm('Сбросить настройки внешнего вида?'))return;for(const [, [key,fallback]] of Object.entries(visualPrefs))hubWrite(key,fallback);hubWrite('snow-enabled',true);applyVisualPrefs();refreshSnow();};
+function animateOnce(node,cls){if(!node||!document.body.classList.contains('hub-animate'))return;node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls);node.addEventListener('animationend',()=>node.classList.remove(cls),{once:true});}
+const settingsShowPage=showPage;showPage=function(id){const before=activePage();settingsShowPage(id);if(activePage()!==id)return;refreshSnow();applyVisualPrefs();if(before!==id)animateOnce(el(id),'hub-page-enter');if(id==='settings'){loadPushSetting();loadAccountPrefs();}};
+const settingsRender=render;render=function(){settingsRender();refreshSnow();applyVisualPrefs();};
+let lastBell=Number(el('hubBellCount').textContent)||0;
+new MutationObserver(()=>{const n=Number(el('hubBellCount').textContent)||0;if(n>lastBell)animateOnce(el('hubBellCount').parentElement,'hub-bell-new');lastBell=n;}).observe(el('hubBellCount'),{childList:true,characterData:true,subtree:true});
+for(const id of ['hubRegisteredPlayers','hubRegisteredGuilds']){const node=el(id);if(node)new MutationObserver(()=>animateOnce(node,'hub-count-change')).observe(node,{childList:true,characterData:true,subtree:true});}
+applyVisualPrefs();
