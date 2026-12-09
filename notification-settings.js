@@ -3,7 +3,7 @@ const snowLayer=el('hubSnow'),snowToggle=el('snowSetting'),pushToggle=el('pushSe
 let snowEnabled=true,pushEnabled=false,pushBusy=false,pushLoadTicket=0;
 function refreshSnow(){
  snowEnabled=hubRead('snow-enabled',true)!==false;snowToggle.checked=snowEnabled;
- const visible=!!state&&activePage()==='home'&&!document.hidden&&snowEnabled&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const visible=!!state&&!document.hidden&&snowEnabled&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(visible&&!snowLayer.children.length){for(let i=0;i<18;i++){const f=document.createElement('span');f.className='hub-flake';f.textContent=i%3===0?'❄':'•';f.style.left=((i*37+7)%100)+'%';f.style.fontSize=(6+i%7)+'px';f.style.setProperty('--duration',(15+i%10)+'s');f.style.setProperty('--delay',(-i*1.41)+'s');f.style.setProperty('--drift',(i%2===0?16:-19)+'px');snowLayer.append(f);}}
  snowLayer.hidden=!visible;
  if(!visible)snowLayer.replaceChildren();
