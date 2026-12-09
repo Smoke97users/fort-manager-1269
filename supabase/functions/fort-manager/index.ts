@@ -307,6 +307,19 @@ Deno.serve(async req => {
 
     // Карта сервера 1269. Только чтение.
 
+    if (action === "map_journal") {
+      const result = await db.from("map_events").select("id,event,fort_id,occurred_at,payload").in("event",["fort.assigned","fort.released","fort.owner_changed","fort.contested"]).order("occurred_at",{ascending:false}).order("id",{ascending:false}).limit(100);
+      if(result.error) throw result.error;
+      const events=result.data??[];
+      const actors=[...new Set(events.map(e=>String(e.payload?.actor??"")).filter(v=>/^\d+$/.test(v)))];
+      const [fr,gr,ur]=await Promise.all([db.from("map_forts").select("id,x,y,lvl"),db.from("map_guilds").select("id,name"),actors.length?db.from("users").select("telegram_id,nickname,telegram_name,server_role").in("telegram_id",actors):Promise.resolve({data:[],error:null})]);
+      if(fr.error||gr.error||ur.error)throw Error("Журнал временно недоступен");
+      const forts=new Map((fr.data??[]).map(f=>[String(f.id),f]));
+      const guilds=new Map((gr.data??[]).map(g=>[String(g.id),g.name]));
+      const users=new Map((ur.data??[]).map(u=>[String(u.telegram_id),u]));
+      const name=(v:any)=>v==null?"Свободно":typeof v==="object"?(v.name||guilds.get(String(v.guild_id))||"Неизвестная гильдия"):(guilds.get(String(v))||"Неизвестная гильдия");
+      return reply({success:true,events:events.map(e=>{const p=e.payload??{},f=p.fort??forts.get(String(e.fort_id)),u=users.get(String(p.actor??""));const actor=u?(u.server_role==="owner"?"Разработчик":u.nickname||u.telegram_name||"Пользователь"):(p.actor?"Неизвестный пользователь":"Не зафиксирован");return {id:String(e.id),event:e.event,occurred_at:e.occurred_at,fort_id:e.fort_id,x:f?.x??null,y:f?.y??null,lvl:f?.lvl??null,actor,previous_owner:name(p.previous_owner),owner:name(p.owner)};})});
+    }
     if (action === "map_data") {
 
       const [fortsResult, guildsResult, syncResult] =
