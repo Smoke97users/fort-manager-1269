@@ -1,7 +1,7 @@
 // Reuse existing chat navigation; never create a second row.
 const roomLinks=[
  ['chatPublic','Общий','public_unread'],['chatHub','Личные','direct_unread'],
- ['chatGuild','Гильдия','guild_unread'],['chatReps','Представители','representatives_unread']
+ ['chatGuild','Гильдия','guild_unread'],['chatReps','Представители',null]
 ];
 function updateRoomTabs(counts={}){
  for(const page of ['chatPublic','chatReps','chatGuild','chatHub','chatDirect']){
@@ -12,7 +12,7 @@ function updateRoomTabs(counts={}){
   if(buttons.length!==roomLinks.length)continue;
   roomLinks.forEach(([id,title,key],i)=>{
    const b=buttons[i];
-   b.hidden=id==='chatGuild'&&!hubGuild()||id==='chatReps'&&!canApply()&&!isAdmin();
+   b.hidden=id==='chatGuild'&&!hubGuild();
    const n=Number(counts[key]||0);
    b.textContent=title+(n>0?' ('+(n>99?'99+':n)+')':'');
    const current=id===page||id==='chatHub'&&page==='chatDirect';
