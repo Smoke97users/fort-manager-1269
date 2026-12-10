@@ -1,0 +1,21 @@
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+window.warCaptureApi=async(action,body={})=>{const r=await fetch('https://anplyqujafmxblmmsbad.supabase.co/functions/v1/war-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg?.initData||'',...body})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'Ошибка сервера');return d;};
+const panel=$('warCaptureAdmin'),status=$('warCaptureStatus'),league=$('warCaptureLeague'),ranks=$('warCaptureRanks'),shots=$('warCaptureShots'),token=$('warCaptureToken');let batch=null,busy=false;
+function owner(){return state?.user?.server_role==='owner';}
+function statusText(t){status.textContent=t;}
+function visibility(){panel.hidden=!owner();}
+function controls(){const pending=!!batch&&batch.status==='pending';$('warCaptureRecognize').disabled=busy||!pending;$('warCapturePublish').disabled=busy||!pending;$('warCaptureDiscard').disabled=busy||!pending;ranks.disabled=busy||!pending;panel.querySelectorAll('button').forEach(b=>{if(busy)b.disabled=true;else if(!['warCaptureRecognize','warCapturePublish','warCaptureDiscard'].includes(b.id))b.disabled=false;});league.disabled=busy;}
+async function run(fn){if(!owner()||busy)return;busy=true;controls();try{await fn();}catch(e){statusText(e.message);}finally{busy=false;controls();}}
+function display(d){batch=d.batch;shots.replaceChildren();ranks.value=(batch?.ranks||[]).join('\n');for(const image of batch?.images||[]){const img=document.createElement('img');img.src=image;img.alt='Снимок рейтинга';img.loading='lazy';shots.append(img);}statusText('Неделя: '+d.week+' · '+(!batch?'Снимков пока нет':batch.status==='published'?'Опубликовано':'Получено снимков: '+batch.images.length)+(d.ocrAvailable?'':' · OCR-ключ не настроен; можно ввести рейтинг вручную.'));$('warCaptureRecognize').hidden=!d.ocrAvailable;controls();}
+async function review(){display(await window.warCaptureApi('review',{league:league.value}));}
+$('warCapturePair').onclick=()=>run(async()=>{if(!confirm('Создать новый код? Старый код перестанет работать.'))return;const d=await window.warCaptureApi('pair');token.value=d.token;token.hidden=false;$('warCaptureCopy').hidden=false;statusText('Скопируйте код в расширение. Не передавайте его другим.');});
+$('warCaptureCopy').onclick=()=>run(async()=>{try{await navigator.clipboard.writeText(token.value);statusText('Код скопирован');}catch{token.select();statusText('Скопируйте выделенный код вручную');}});
+$('warCaptureRevoke').onclick=()=>run(async()=>{if(!confirm('Отключить расширение?'))return;await window.warCaptureApi('revoke');token.value='';token.hidden=true;$('warCaptureCopy').hidden=true;statusText('Код отозван.');});
+$('warCaptureReview').onclick=()=>run(review);league.onchange=()=>run(review);
+$('warCaptureRecognize').onclick=()=>run(async()=>{if(!confirm('Передать снимки в OpenAI API для распознавания? Возможна оплата API.'))return;const d=await window.warCaptureApi('recognize',{league:league.value});ranks.value=d.ranks.join('\n');statusText('Проверьте все места по снимкам перед публикацией.');});
+$('warCapturePublish').onclick=()=>run(async()=>{const values=ranks.value.split('\n').map(x=>x.trim());const count=league.value==='silver'?10:30;if(values.length!==count||values.some(x=>!x))throw Error('Нужно '+count+' названий: по одному на строку, без номеров.');if(!confirm('Опубликовать проверенный рейтинг?'))return;const d=await window.warCaptureApi('publish',{league:league.value,ranks:values});await review();statusText('Опубликовано: '+d.count+' боёв.');showPage('warSchedule');});
+$('warCaptureDiscard').onclick=()=>run(async()=>{if(!confirm('Удалить неопубликованный комплект?'))return;await window.warCaptureApi('discard',{league:league.value});await review();});
+const prev=render;render=function(){prev();visibility();};const previousShow=showPage;showPage=function(id){previousShow(id);visibility();if(id==='warSchedule'&&activePage()===id&&owner())run(review);};visibility();controls();
+})();
