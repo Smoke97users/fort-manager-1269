@@ -123,6 +123,19 @@ if(b.action==="mobile_upload"){
  if(error)throw error;
  return reply({success:true,week:cal.week,count,ocrAvailable:!!Deno.env.get("OPENAI_API_KEY")});
 }
+if(b.action==="publish_ranking"){
+ if(!validRanks(b.ranks,n))return reply({error:"Заполните все "+n+" уникальных мест"},400);
+ if(b.week!==cal.week)return reply({error:"Неделя изменилась. Обновите страницу и проверьте рейтинг."},409);
+ const ranks=b.ranks.map((s:string)=>s.trim()),matches=await schedule(db,ranks,league);
+ const {data:existing,error:readError}=await db.from("hub_war_capture_batches").select("owner_id,status").eq("week",cal.week).eq("league",league).maybeSingle();
+ if(readError)throw readError;
+ if(existing&&String(existing.owner_id)!==String(u.id))return reply({error:"Комплект принадлежит другому владельцу"},403);
+ if(existing?.status==="published"&&b.replace!==true)return reply({error:"Расписание уже опубликовано. Подтвердите замену."},409);
+ const record={week:cal.week,league,owner_id:u.id,ranks,matches,status:"published",published_at:new Date().toISOString()};
+ const result=existing?await db.from("hub_war_capture_batches").update(record).eq("week",cal.week).eq("league",league).eq("owner_id",u.id).eq("status",existing.status).select("week").maybeSingle():await db.from("hub_war_capture_batches").insert({...record,images:[]}).select("week").single();
+ if(result.error)throw result.error;if(!result.data)return reply({error:"Расписание изменилось. Обновите страницу."},409);
+ return reply({success:true,week:cal.week,count:matches.length});
+}
 if(b.action==="preview"){
  if(!validRanks(b.ranks,n))return reply({error:"Заполните все "+n+" уникальных мест"},400);
  return reply({success:true,week:cal.week,matches:await schedule(db,b.ranks.map((s:string)=>s.trim()),league)});
