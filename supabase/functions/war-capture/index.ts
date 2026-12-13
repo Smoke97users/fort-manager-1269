@@ -114,9 +114,22 @@ if(account.server_role!=="owner")return reply({error:"Недостаточно �
 if(b.action==="pair"){const token=hex(crypto.getRandomValues(new Uint8Array(32)));const {error}=await db.from("hub_war_capture_tokens").upsert({owner_id:u.id,token_hash:await hash(token),created_at:new Date().toISOString()});if(error)throw error;return reply({success:true,token});}
 if(b.action==="revoke"){const {error}=await db.from("hub_war_capture_tokens").delete().eq("owner_id",u.id);if(error)throw error;return reply({success:true});}
 if(!n)return reply({error:"Некорректная лига"},400);
+if(b.action==="mobile_upload"){
+ if(!cal.sunday)return reply({error:"Загрузка разрешена только в воскресенье (Europe/Berlin)"},403);
+ if(!Array.isArray(b.images)||b.images.length!==count||b.images.some((s:any)=>typeof s!=="string"||s.length>1700000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s))||new Set(b.images).size!==count)return reply({error:"Нужно "+count+" разных снимков"},400);
+ const {error}=await db.from("hub_war_capture_batches").insert({week:cal.week,league,owner_id:u.id,images:b.images});
+ if(error?.code==="23505")return reply({error:"Комплект уже существует. Удалите неопубликованный комплект перед повторной загрузкой."},409);
+ if(error)throw error;
+ return reply({success:true,week:cal.week,count,ocrAvailable:!!Deno.env.get("OPENAI_API_KEY")});
+}
+if(b.action==="preview"){
+ if(!validRanks(b.ranks,n))return reply({error:"Заполните все "+n+" уникальных мест"},400);
+ return reply({success:true,week:cal.week,matches:await schedule(db,b.ranks.map((s:string)=>s.trim()),league)});
+}
+
 const q=()=>db.from("hub_war_capture_batches");
 const {data:row,error}=await q().select("*").eq("week",cal.week).eq("league",league).eq("owner_id",u.id).maybeSingle();if(error)throw error;
-if(b.action==="review")return reply({success:true,week:cal.week,batch:row,ocrAvailable:!!Deno.env.get("OPENAI_API_KEY")});
+if(b.action==="review")return reply({success:true,week:cal.week,batch:row,sunday:cal.sunday,ocrAvailable:!!Deno.env.get("OPENAI_API_KEY")});
 if(!row)return reply({error:"Снимки ещё не получены"},404);
 if(row.status!=="pending")return reply({error:"Расписание уже опубликовано"},409);
 if(b.action==="discard"){const {error}=await q().delete().eq("week",cal.week).eq("league",league).eq("owner_id",u.id).eq("status","pending");if(error)throw error;return reply({success:true});}
