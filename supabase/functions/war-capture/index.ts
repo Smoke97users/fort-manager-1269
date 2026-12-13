@@ -93,7 +93,7 @@ try{
 const bot=Deno.env.get("TELEGRAM_BOT_TOKEN"),url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SB_SECRET_KEY");if(!bot||!url||!key)return reply({error:"Server configuration missing"},503);
 const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 const reader=req.body?.getReader();if(!reader)return reply({error:"Empty request"},400);
-const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>12500000){await reader.cancel();return reply({error:"Слишком большой комплект"},413);}chunks.push(value);}
+const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>14000000){await reader.cancel();return reply({error:"Слишком большой комплект"},413);}chunks.push(value);}
 const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length;}
 let b:any;try{b=JSON.parse(new TextDecoder().decode(bytes));}catch{return reply({error:"Invalid JSON"},400);}
 if(!b||typeof b!=="object")return reply({error:"Invalid request"},400);
@@ -115,6 +115,7 @@ if(b.action==="pair"){const token=hex(crypto.getRandomValues(new Uint8Array(32))
 if(b.action==="revoke"){const {error}=await db.from("hub_war_capture_tokens").delete().eq("owner_id",u.id);if(error)throw error;return reply({success:true});}
 if(!n)return reply({error:"Некорректная лига"},400);
 if(b.action==="mobile_upload"){
+ const count=league==="silver"?4:8;
  if(!cal.sunday)return reply({error:"Загрузка разрешена только в воскресенье (Europe/Berlin)"},403);
  if(!Array.isArray(b.images)||b.images.length!==count||b.images.some((s:any)=>typeof s!=="string"||s.length>1700000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s))||new Set(b.images).size!==count)return reply({error:"Нужно "+count+" разных снимков"},400);
  const {error}=await db.from("hub_war_capture_batches").insert({week:cal.week,league,owner_id:u.id,images:b.images});
