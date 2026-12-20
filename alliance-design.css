@@ -210,3 +210,28 @@ body.hub-large-text #home #homeRewards .reward-code-list button{font-size:12px;m
 /* Visible selection instruction, only while the edit panel is waiting for a fort. */
 #ownMap .own-map-pick-hint{display:none;position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:6px 12px;border:1px solid #d5b56d;border-radius:7px;background:#142438ed;color:#f0d294;font:700 13px/1.2 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 6px #0005}
 #ownMap:has(#ownMapDetail.edit-empty:not([hidden])) .own-map-pick-hint{display:block}
+
+/* Compact identity and shortcuts, aligned with the independent dashboard style. */
+#profile>.section-title{min-height:44px;margin-bottom:8px;font-size:18px;padding:8px 10px}
+#profile .profile-hero{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:7px;padding:11px!important;margin-bottom:9px!important;border:1px solid #3b5064;background:var(--ah-panel);box-shadow:none}
+#profile .profile-identity-row{display:flex;align-items:center;gap:12px;min-width:0}
+#profile .profile-avatar{width:58px;height:58px;flex:0 0 58px;border:1px solid #d5b56d;box-shadow:none}
+#profile .profile-avatar span{font:700 23px/1 system-ui,sans-serif}
+#profile .profile-identity-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;min-width:0;flex:1}
+#profile .profile-hero #profileNickname{grid-column:1;grid-row:1;margin:0!important;color:var(--ah-text);font:750 22px/1.15 system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:0;text-align:left}
+#profile .profile-identity-meta>small{grid-column:1;grid-row:2;font-size:11px;color:var(--ah-muted);margin:0}
+#profile .profile-identity-meta #profileOwnRole{grid-column:1/-1;font-size:11px;text-align:left;margin:0}
+#profile #profileEditNick{grid-column:2;grid-row:1/3;min-height:34px!important;align-self:center;max-width:100%;margin:0!important;padding:4px 7px!important;font:600 10px/1.2 system-ui,sans-serif;color:var(--ah-gold);border:1px solid #53687d;border-radius:7px;background:#1a2e42;box-shadow:none;text-align:center;white-space:normal}
+#profile #profileNickForm{max-width:none;width:100%;margin:0;padding:8px;border-color:#53687d}
+#profile .profile-guild-summary{display:grid;gap:3px;min-width:0;width:100%;margin:0;border-top:1px solid #405569;padding:8px 0 0;text-align:left}
+#profile .profile-guild-summary #profileGuildName{font:700 16px/1.2 system-ui,sans-serif!important;color:var(--ah-gold);margin:0;text-align:left;overflow-wrap:anywhere}
+#profile .profile-guild-summary #profileGuildPosition{margin:0!important;font-size:12px;text-align:left;color:var(--ah-muted);overflow-wrap:anywhere}
+#profile #registrationStatus{font-size:11px;line-height:1.3;margin:0!important;text-align:left;color:#65d78a}
+#profile #registrationStatus:empty{display:none}
+#profile .profile-quick-grid{gap:7px;margin:0 0 8px}
+#profile .profile-quick-grid button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;min-height:48px!important;padding:7px 8px;border:1px solid #3b5064;border-radius:9px;background:var(--ah-panel);box-shadow:none;color:var(--ah-text);font:650 13px/1.25 system-ui,sans-serif;text-align:left;overflow-wrap:break-word}
+#profile .profile-quick-grid button>span{display:block;width:22px;height:22px;flex:0 0 22px;font-size:0;background:var(--ah-gold);mask:var(--ah-icon,var(--ah-i-news)) center/contain no-repeat;-webkit-mask:var(--ah-icon,var(--ah-i-news)) center/contain no-repeat}
+#profileForts{--ah-icon:var(--ah-i-fort)}#profileGuildLink{--ah-icon:var(--ah-i-guild)}#profileApplications{--ah-icon:var(--ah-i-news)}#profile .profile-quick-grid button[onclick="openDesk('cases','mine')"]{--ah-icon:var(--ah-i-alert)}
+#profile #adminButton,#profile #profileJoin{margin-top:7px;min-height:43px;padding:8px 10px;font-size:13px;border-color:#40576b}
+@media(max-width:350px){#profile .profile-identity-row{gap:8px}#profile .profile-avatar{width:49px;height:49px;flex-basis:49px}#profile .profile-identity-meta{grid-template-columns:minmax(0,1fr);gap:2px}#profile #profileEditNick{grid-column:1;grid-row:3;justify-self:start;min-height:28px!important}#profile .profile-hero #profileNickname{font-size:19px}#profile .profile-quick-grid button{font-size:12px;gap:5px}}
+body.hub-large-text #profile .profile-guild-summary #profileGuildPosition,body.hub-large-text #profile #registrationStatus{font-size:15px}
