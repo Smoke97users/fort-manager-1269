@@ -1,0 +1,1 @@
+SELECT cron.schedule('alliance-rewards-refresh','*/15 * * * *',$job$SELECT net.http_get(url:='https://anplyqujafmxblmmsbad.supabase.co/functions/v1/alliance-rewards',timeout_milliseconds:=55000);$job$);
