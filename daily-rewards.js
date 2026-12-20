@@ -23,13 +23,14 @@ function render(){
  const warning=$('rewardStatus');warning.hidden=!(error||data?.stale);warning.textContent=warning.hidden?'':l[9];
 }
 async function load(force=false){if(loading||(!force&&Date.now()-lastFetch<60000))return;loading=true;if(!data)render();try{const r=await fetch(endpoint,{signal:AbortSignal.timeout(25000)});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.items))throw Error('offline');data=d;error=false;lastFetch=Date.now();}catch{error=true;}finally{loading=false;render();}}
+$('rewardSource').addEventListener('click',event=>{const tg=window.Telegram?.WebApp;if(!tg?.openTelegramLink)return;try{tg.openTelegramLink('https://t.me/herowarsalliance');event.preventDefault();}catch{}});
 $('rewardRedeem').onclick=()=>link('https://hwa.nexters.com/bonus-program');
 $('hubLang')?.addEventListener('change',()=>setTimeout(render,0));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();load();}});
 setInterval(()=>{if(!document.hidden){render();load();}},60000);
 
 const edit=$('rewardEdit'),field=$('rewardEditInput'),editStatus=$('rewardEditStatus'),save=$('rewardEditSave');
-const editCopy={ru:['Официальные источники ↗','Обновить подарки','По одной строке: 3-2 | 2026-12-21 10:00 или CODE | 2026-12-25 23:59. Время МСК. Вводите только проверенные данные.','Сохранить','Сохранено','Проверьте строки и срок действия.'],en:['Official sources ↗','Update gifts','One line each: 3-2 | 2026-12-21 10:00 or CODE | 2026-12-25 23:59. Moscow time. Enter verified facts only.','Save','Saved','Check the lines and expiration.'],uk:['Офіційні джерела ↗','Оновити подарунки','По одному рядку: 3-2 | 2026-12-21 10:00 або CODE | 2026-12-25 23:59. Час МСК. Вводьте лише перевірені дані.','Зберегти','Збережено','Перевірте рядки та строк дії.']};
+const editCopy={ru:['Официальный источник ↗','Обновить подарки','По одной строке: 3-2 | 2026-12-21 10:00 или CODE | 2026-12-25 23:59. Время МСК. Вводите только проверенные данные.','Сохранить','Сохранено','Проверьте строки и срок действия.'],en:['Official source ↗','Update gifts','One line each: 3-2 | 2026-12-21 10:00 or CODE | 2026-12-25 23:59. Moscow time. Enter verified facts only.','Save','Saved','Check the lines and expiration.'],uk:['Офіційне джерело ↗','Оновити подарунки','По одному рядку: 3-2 | 2026-12-21 10:00 або CODE | 2026-12-25 23:59. Час МСК. Вводьте лише перевірені дані.','Зберегти','Збережено','Перевірте рядки та строк дії.']};
 const ec=()=>editCopy[document.documentElement.lang]||editCopy.ru;
 function checkEditor(){const owner=typeof state!=='undefined'&&state?.user?.server_role==='owner';edit.hidden=!owner;const a=ec();$('rewardSource').textContent=a[0];$('rewardEditTitle').textContent=a[1];$('rewardEditHelp').textContent=a[2];save.textContent=a[3];}
 function mskLine(d){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(d));}
