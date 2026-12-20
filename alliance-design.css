@@ -129,3 +129,14 @@ html[lang="en"] .ah-server-label,html[lang="uk"] .ah-server-label{font-size:0}.a
 #home #homeRewards .reward-codes:has(#rewardEdit[open]) .reward-source{grid-column:1/-1}
 @media(max-width:350px){#home #homeRewards .reward-codes{gap:4px;padding:6px}#home #homeRewards .reward-code-list button{font-size:9px}#home #homeRewards .reward-source,#home #homeRewards #rewardEdit summary{font-size:9px}}
 body.hub-large-text #home #homeRewards .reward-code-list button{font-size:12px;min-height:32px}
+
+/* Align menu chevrons independently from unread badges; center the server counters as a group. */
+#home .menu button[data-art]{position:relative;grid-template-rows:minmax(0,1fr);align-content:center;align-items:center}
+#home .menu button[data-art]::before{grid-column:1;grid-row:1;align-self:center;justify-self:start}
+#home .menu button[data-art] .tile-label{grid-column:2;grid-row:1;align-self:center}
+#home .menu button[data-art]::after{grid-column:3;grid-row:1;align-self:center;justify-self:end}
+#home .menu button #newsUnread{position:absolute!important;top:3px;right:5px;margin:0!important;grid-column:auto;grid-row:auto}
+#home .menu button #newsUnread:empty{display:none!important}
+#home .hub-server-stats{justify-content:center;align-items:center}
+#home .hub-server-stats .home-map-grid{flex:0 1 auto;justify-content:center}
+#home .hub-server-stats .home-map-count{flex:0 1 auto}
