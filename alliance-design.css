@@ -206,3 +206,7 @@ body.hub-large-text #home #homeRewards .reward-code-list button{font-size:12px;m
 }
 
 #ownMap:has(#ownMapDetail.edit-dock:not([hidden])) #ownMapGuildToggle,#ownMap:has(#ownMapDetail.edit-dock:not([hidden])) #ownMapMine{display:none!important}
+
+/* Visible selection instruction, only while the edit panel is waiting for a fort. */
+#ownMap .own-map-pick-hint{display:none;position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:6px 12px;border:1px solid #d5b56d;border-radius:7px;background:#142438ed;color:#f0d294;font:700 13px/1.2 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 6px #0005}
+#ownMap:has(#ownMapDetail.edit-empty:not([hidden])) .own-map-pick-hint{display:block}
