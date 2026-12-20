@@ -235,3 +235,6 @@ body.hub-large-text #home #homeRewards .reward-code-list button{font-size:12px;m
 #profile #adminButton,#profile #profileJoin{margin-top:7px;min-height:43px;padding:8px 10px;font-size:13px;border-color:#40576b}
 @media(max-width:350px){#profile .profile-identity-row{gap:8px}#profile .profile-avatar{width:49px;height:49px;flex-basis:49px}#profile .profile-identity-meta{grid-template-columns:minmax(0,1fr);gap:2px}#profile #profileEditNick{grid-column:1;grid-row:3;justify-self:start;min-height:28px!important}#profile .profile-hero #profileNickname{font-size:19px}#profile .profile-quick-grid button{font-size:12px;gap:5px}}
 body.hub-large-text #profile .profile-guild-summary #profileGuildPosition,body.hub-large-text #profile #registrationStatus{font-size:15px}
+
+/* Six home shortcuts: balanced layout without duplicate chat entry. */
+@media(min-width:850px){#home>.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
