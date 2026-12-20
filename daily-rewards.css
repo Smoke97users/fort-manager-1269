@@ -20,3 +20,15 @@
 @media(max-width:350px){#home .reward-top{gap:6px}#home .reward-mission,#home .reward-codes{padding:6px}#home #homeRewards #warMenu.reward-war{font-size:13px!important}}
 
 #home .reward-codes{padding-top:6px;padding-bottom:5px}#home .reward-code-list button{white-space:normal;line-height:1.15}#home .reward-code-list button:focus-visible{outline:2px solid #e6c27a;outline-offset:1px}#home .reward-foot{min-height:14px}
+
+/* Promo codes stay visible; only show a status line when the feed fails. */
+#home #homeRewards .reward-codes{padding:5px 7px 6px;border-radius:10px}
+#home #homeRewards .reward-head{gap:4px;min-height:22px}
+#home #homeRewards .reward-head strong{font-size:12px;line-height:1.15}
+#home #homeRewards .reward-redeem{font-size:10px;padding:3px 1px;line-height:1.2;white-space:nowrap}
+#home #homeRewards .reward-code-list{gap:4px;margin:2px 0 0;align-items:center}
+#home #homeRewards .reward-code-list button{flex:0 0 auto;min-height:26px;width:auto;padding:3px 4px;gap:3px;font-size:10px;line-height:1.15;white-space:nowrap}
+#home #homeRewards .reward-code-list button span:first-child{overflow-wrap:normal}
+#home #homeRewards .reward-code-list button span:last-child{font-size:11px}
+#home #homeRewards .reward-warning{display:block;color:#e5b57e;font-size:10px;line-height:1.2;margin-top:3px}
+#home #homeRewards .reward-warning[hidden]{display:none!important}
