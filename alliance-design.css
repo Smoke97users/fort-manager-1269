@@ -109,3 +109,23 @@ body.hub-large-text #home .reward-code-list button{font-size:13px}
 @media(min-width:850px){body>main{max-width:1120px;padding:16px 20px 85px}#home.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#home>#homeMapMain,#home>#homeRewards{grid-column:1/-1}#home #homeRewards{grid-template-columns:1fr 1fr;align-items:stretch}#home #homeRewards .reward-top{min-width:0}#home>#homeMapMain{min-height:120px!important}#home .menu{grid-template-columns:repeat(4,minmax(0,1fr))}#home .menu button[data-art]{min-height:52px!important}#home .hub-server-stats{justify-content:center}#home .hub-server-stats .home-map-grid{flex:0 1 auto}}
 
 html[lang="en"] .ah-server-label,html[lang="uk"] .ah-server-label{font-size:0}.ah-server-label:after{font-size:10px}html[lang="en"] .ah-server-label:after{content:"Server 1269"}html[lang="uk"] .ah-server-label:after{content:"Сервер 1269"}
+
+/* Compact rewards footer and touch-friendly single-line promo chips. */
+#home #homeRewards .reward-codes{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 6px;padding:6px 8px}
+#home #homeRewards .reward-head,#home #homeRewards .reward-code-list,#home #homeRewards .reward-warning{grid-column:1/-1;margin:0}
+#home #homeRewards .reward-head{min-height:26px}
+#home #homeRewards .reward-head strong{font-size:13px;gap:5px}
+#home #homeRewards .reward-head strong>span[aria-hidden]{width:17px;height:17px}
+#home #homeRewards .reward-redeem{min-height:29px;padding:4px 8px;font-size:11px}
+#home #homeRewards .reward-code-list{gap:4px;align-items:stretch}
+#home #homeRewards .reward-code-list button{flex:0 1 auto;min-height:27px;padding:3px 4px;gap:3px;font-size:clamp(9px,2.65vw,11px);font-weight:600;line-height:1.15;white-space:nowrap;max-width:100%}
+#home #homeRewards .reward-code-list button span:first-child{white-space:normal;overflow-wrap:anywhere}
+#home #homeRewards .reward-code-list button span:last-child{font-size:10px}
+#home #homeRewards .reward-source{grid-column:1/-1;min-width:0;margin:0;font-size:10px;line-height:1.3;padding:3px 0}
+#home #homeRewards .reward-codes:has(#rewardEdit:not([hidden]):not([open])) .reward-source{grid-column:1}
+#home #homeRewards #rewardEdit{grid-column:2;min-width:0;margin:0;padding:0;border:0;font-size:10px}
+#home #homeRewards #rewardEdit summary{padding:3px 0;font-size:10px;line-height:1.3;white-space:nowrap}
+#home #homeRewards #rewardEdit[open]{grid-column:1/-1;padding-top:5px;border-top:1px solid #405569}
+#home #homeRewards .reward-codes:has(#rewardEdit[open]) .reward-source{grid-column:1/-1}
+@media(max-width:350px){#home #homeRewards .reward-codes{gap:4px;padding:6px}#home #homeRewards .reward-code-list button{font-size:9px}#home #homeRewards .reward-source,#home #homeRewards #rewardEdit summary{font-size:9px}}
+body.hub-large-text #home #homeRewards .reward-code-list button{font-size:12px;min-height:32px}
