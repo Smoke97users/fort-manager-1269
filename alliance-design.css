@@ -248,3 +248,11 @@ body.hub-large-text #profile .profile-guild-summary #profileGuildPosition,body.h
 #profile #profileVisitToday{font:750 27px/1 system-ui,sans-serif;color:#65d78a;font-variant-numeric:tabular-nums;flex:none}
 #profile .profile-visit-explanation,#profile #profileVisitStatus{margin:5px 0 0!important}
 #profile #profileVisitStatus{color:var(--ah-gold)}
+
+#profile .profile-visit-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--ah-text);font:650 15px/1.2 system-ui,sans-serif}
+#profile .profile-visit-heading>span{font:400 11px/1.2 system-ui,sans-serif;color:var(--ah-muted)}
+#profile .profile-visit-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px;gap:0;text-align:center}
+#profile .profile-visit-metrics>div{display:grid;gap:3px;justify-items:center;min-width:0}
+#profile .profile-visit-metrics>div+div{border-left:1px solid #405569}
+#profile .profile-visit-metrics>div>span{font:500 12px/1.25 system-ui,sans-serif;color:var(--ah-muted)}
+#profile #profileOpeningToday{font:750 27px/1 system-ui,sans-serif;color:var(--ah-gold);font-variant-numeric:tabular-nums}
