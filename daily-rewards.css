@@ -1,18 +1,22 @@
 /* Compact home rewards: preserve the existing fort map and stats. */
-#home .home-rewards{display:grid;gap:8px;margin:0 0 12px;color:#e7edf5}
+#home .home-rewards{display:grid;gap:6px;margin:0 0 10px;color:#e7edf5}
 #home .reward-top{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:8px;align-items:stretch}
-#home .reward-map.map-button{width:100%;min-width:0;min-height:84px;height:auto;margin:0!important;padding:12px 8px!important;font-size:15px!important;line-height:1.2;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;box-sizing:border-box}
-#home .reward-mission,#home .reward-codes{min-width:0;background:linear-gradient(145deg,#26394a,#192a38);border:1px solid #8e74465e;border-radius:12px;padding:10px 12px;box-sizing:border-box}
+#home #homeRewards #warMenu.reward-war{width:100%;min-width:0;min-height:75px!important;height:auto;margin:0!important;padding:8px 6px!important;font-size:14px!important;line-height:1.16;white-space:normal;display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:12px!important;box-sizing:border-box;gap:3px}
+#home #homeRewards #warMenu.reward-war::before{content:'⚔';position:static;display:block;width:auto;height:auto;margin:0!important;background:none;mask-image:none;z-index:auto;font-size:20px;line-height:1;color:#eacb87}
+#home #homeMapMain.map-button{margin:0 0 10px!important;min-height:68px!important}
+#home .reward-mission,#home .reward-codes{min-width:0;background:linear-gradient(145deg,#26394a,#192a38);border:1px solid #8e74465e;border-radius:12px;padding:7px 9px;box-sizing:border-box}
 #home .reward-mission{display:grid;gap:2px;align-content:center;text-align:center}
 #home .reward-mission>span{font-size:11px;color:#d7c5a1;line-height:1.2}
 #home .reward-mission strong{font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums;color:#f5d28a}
 #home .reward-mission small{font-size:10px;color:#b9c9d6;line-height:1.25;overflow-wrap:anywhere}
 #home .reward-head,#home .reward-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #home .reward-head strong{font-size:13px;color:#e9cf9a}
-#home .reward-head button,#home .reward-foot button{width:auto;min-width:0;min-height:0;margin:0;padding:4px 7px;background:transparent;border:0;border-radius:5px;color:#d4be89;font-size:11px;line-height:1.2;text-transform:none;box-shadow:none}
-#home .reward-code-list{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
-#home .reward-code-list button{display:inline-flex;flex:0 1 auto;max-width:100%;align-items:center;gap:5px;min-height:30px;margin:0;padding:6px 8px;border:1px solid #8e744688;border-radius:7px;background:#142534;color:#ffdc91;font-size:11px;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-transform:none;box-shadow:none}
+#home .reward-head button,#home .reward-foot button{width:auto;min-width:0;min-height:0;margin:0;padding:2px 4px;background:transparent;border:0;border-radius:5px;color:#d4be89;font-size:11px;line-height:1.2;text-transform:none;box-shadow:none}
+#home .reward-code-list{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+#home .reward-code-list button{display:inline-flex;flex:0 1 auto;max-width:100%;align-items:center;gap:3px;min-height:28px;margin:0;padding:4px 6px;border:1px solid #8e744688;border-radius:7px;background:#142534;color:#ffdc91;font-size:10px;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-transform:none;box-shadow:none}
 #home .reward-code-list button span:first-child{min-width:0;overflow-wrap:anywhere}#home .reward-code-list button span:last-child{flex:none;color:#b4c8d6}
-#home .reward-foot{font-size:10px;color:#91a5b7;line-height:1.25}#home .reward-foot button{text-align:right;font-size:10px}
+#home .reward-foot{font-size:9px;color:#a6b8c8;line-height:1.25}#home .reward-foot button{text-align:right;font-size:9px}
 #home .reward-empty{color:#b4c5d3;font-size:12px}
-@media(max-width:350px){#home .reward-top{gap:6px}#home .reward-mission,#home .reward-codes{padding:9px}#home .reward-map.map-button{font-size:13px!important}}
+@media(max-width:350px){#home .reward-top{gap:6px}#home .reward-mission,#home .reward-codes{padding:6px}#home #homeRewards #warMenu.reward-war{font-size:13px!important}}
+
+#home .reward-codes{padding-top:6px;padding-bottom:5px}#home .reward-code-list button{white-space:normal;line-height:1.15}#home .reward-code-list button:focus-visible{outline:2px solid #e6c27a;outline-offset:1px}#home .reward-foot{min-height:14px}
