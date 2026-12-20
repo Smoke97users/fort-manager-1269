@@ -154,6 +154,9 @@ Deno.serve(async req => {
     if(eraseError)throw eraseError;
     if(erased)return reply({error:"Аккаунт удалён. Закройте приложение. Для повторной регистрации откройте его позже."},403);
 
+    // Legacy installed clients may continue only for existing accounts during rollout.
+    const acknowledged=body.notice_ack==="2026-12-20";
+    if(!acknowledged){const {data:existing,error:existingError}=await db.from("users").select("telegram_id").eq("telegram_id",user.id).maybeSingle();if(existingError)throw existingError;if(!existing)return reply({error:"Откройте свежую версию Alliance Hub и прочитайте политику конфиденциальности"},428);}
     // Обновляем профиль Telegram, не изменяя полномочия.
 
     const { error: save } = await db.from("users").upsert({
@@ -167,6 +170,7 @@ Deno.serve(async req => {
     });
 
     if (save) throw save;
+    if(acknowledged){const {error:ackError}=await db.rpc('hub_ack_notice',{p_actor:user.id});if(ackError)throw ackError;}
 
     const action = body.action ?? "state";
     const payload = body.payload ?? {};

@@ -17,9 +17,29 @@ function showPage(id){
 }
 function text(id,v){el(id).textContent=v;}
 function line(parent,value){const p=document.createElement('p');p.textContent=value;parent.append(p);}
+
+const noticeVersion='2026-12-20';
+let noticePromise=null,noticeAccepted=false;
+function privacyAcknowledgement(){
+ if(noticeAccepted)return Promise.resolve();
+ let key='alliance-privacy-'+noticeVersion+'-'+(tg?.initDataUnsafe?.user?.id||'session');
+ try{if(localStorage.getItem(key)==='yes'){noticeAccepted=true;return Promise.resolve();}}catch{}
+ if(noticePromise)return noticePromise;
+ const d=el('privacyWelcome'),check=el('privacyWelcomeCheck'),accept=el('privacyWelcomeAccept'),decline=el('privacyWelcomeDecline');
+ let lng='ru';try{lng=localStorage.getItem('alliance-interface-lang')||'ru';}catch{}
+ const words={ru:['Для работы сервиса нужны ваш идентификатор Telegram, игровой ник и предоставленные вами сведения. Имя Telegram используется для вашего профиля. Данные не передаются в игру.','Политика конфиденциальности и правила','Я ознакомился с правилами и добровольно разрешаю обработку предоставленных мной данных для работы Alliance Hub. Отозвать разрешение или запросить удаление можно через «О приложении».','Принять и продолжить','Закрыть'],en:['The service uses your Telegram ID, game nickname and the information you provide. Your Telegram name is used for your profile. Data is not sent to the game.','Privacy policy and rules','I have read the rules and voluntarily allow processing of the data I provide for Alliance Hub. I may withdraw permission or request erasure in About the app.','Accept and continue','Close'],uk:['Для роботи сервісу потрібні ваш ID Telegram, ігровий нік та надані вами відомості. Ім’я Telegram використовується для профілю. Дані не передаються до гри.','Політика конфіденційності та правила','Я ознайомився з правилами та добровільно дозволяю обробку наданих мною даних для Alliance Hub. Відкликати дозвіл або запитати видалення можна в «Про застосунок».','Прийняти та продовжити','Закрити']};const w=words[lng]||words.ru;
+ el('privacyWelcomeText').textContent=w[0];el('privacyWelcomeLink').textContent=w[1];el('privacyWelcomeConsent').textContent=w[2];accept.textContent=w[3];decline.textContent=w[4];
+ noticePromise=new Promise(resolve=>{
+ check.checked=false;accept.disabled=true;check.onchange=()=>{accept.disabled=!check.checked;};
+ accept.onclick=()=>{if(!check.checked)return;noticeAccepted=true;try{localStorage.setItem(key,'yes');}catch{}d.close();resolve();};
+ decline.onclick=()=>{tg?.close();};d.addEventListener('cancel',e=>e.preventDefault(),{once:false});if(!d.open)d.showModal();
+ });return noticePromise;
+}
+
 async function api(action='state',payload={}){
  if(!tg?.initData)throw Error('Откройте приложение через Telegram');
- const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,action,payload})});
+ await privacyAcknowledgement();
+ const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,notice_ack:noticeVersion,action,payload})});
  const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'Ошибка сервера');return d;
 }
 let mapGuilds=[],mapSync=null,mapError='',mapReading=null,mapLoadedAt=0;
