@@ -261,3 +261,8 @@ body.hub-large-text #profile .profile-guild-summary #profileGuildPosition,body.h
 #home .hub-server-stats .home-map-count span{font-size:13px;text-transform:none}
 #home .hub-server-stats .home-map-count strong{font-size:19px;color:var(--ah-gold)!important;font-variant-numeric:tabular-nums}
 #home .hub-server-stats .home-map-count{gap:7px}
+
+/* META preview: one compact shortcut and a simple placeholder. */
+#home .menu #metaHomeButton{grid-column:1/-1}
+#meta .meta-coming{display:grid;place-items:center;min-height:110px;text-align:center;padding:16px;background:var(--ah-panel);border:1px solid #3b5064;border-radius:10px;box-shadow:none}
+#meta .meta-coming p{margin:0;color:var(--ah-muted);font:600 16px/1.35 system-ui,sans-serif}
