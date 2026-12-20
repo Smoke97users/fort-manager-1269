@@ -256,3 +256,8 @@ body.hub-large-text #profile .profile-guild-summary #profileGuildPosition,body.h
 #profile .profile-visit-metrics>div+div{border-left:1px solid #405569}
 #profile .profile-visit-metrics>div>span{font:500 12px/1.25 system-ui,sans-serif;color:var(--ah-muted)}
 #profile #profileOpeningToday{font:750 27px/1 system-ui,sans-serif;color:var(--ah-gold);font-variant-numeric:tabular-nums}
+
+/* Home aggregate openings: same compact single-line card. */
+#home .hub-server-stats .home-map-count span{font-size:13px;text-transform:none}
+#home .hub-server-stats .home-map-count strong{font-size:19px;color:var(--ah-gold)!important;font-variant-numeric:tabular-nums}
+#home .hub-server-stats .home-map-count{gap:7px}

@@ -6,7 +6,7 @@
  function recordOpening(){
   if(openingRequested||document.hidden||typeof state==='undefined'||!state?.user)return;
   openingRequested=true;
-  if(state.user.server_role!=='owner')api('record_app_opening').catch(()=>{});
+  if(state.user.server_role!=='owner')api('record_app_opening').then(()=>refreshHubPresence()).catch(()=>{});
  }
  let active=false,busy=false,lastAttempt=0,seenDay='',ticket=0;
  const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
