@@ -238,3 +238,13 @@ body.hub-large-text #profile .profile-guild-summary #profileGuildPosition,body.h
 
 /* Six home shortcuts: balanced layout without duplicate chat entry. */
 @media(min-width:850px){#home>.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Private owner visit summary. */
+#profile #profileVisitStats{padding:10px 12px!important;margin:0 0 8px!important;background:var(--ah-panel);border:1px solid #3b5064;box-shadow:none;text-align:left;border-radius:10px}
+#profile #profileVisitStats[hidden]{display:none!important}
+#profile .profile-visit-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#profile .profile-visit-row h3{margin:0 0 3px!important;font:650 15px/1.2 system-ui,sans-serif;color:var(--ah-text);text-align:left}
+#profile .profile-visit-caption,#profile .profile-visit-explanation,#profile #profileVisitStatus{font:400 11px/1.35 system-ui,sans-serif;color:var(--ah-muted);text-align:left}
+#profile #profileVisitToday{font:750 27px/1 system-ui,sans-serif;color:#65d78a;font-variant-numeric:tabular-nums;flex:none}
+#profile .profile-visit-explanation,#profile #profileVisitStatus{margin:5px 0 0!important}
+#profile #profileVisitStatus{color:var(--ah-gold)}
