@@ -276,3 +276,12 @@ body.hub-animate #home .menu #metaHomeButton{animation:ahMetaGlow 3s ease-in-out
 #meta .meta-coming{padding:18px 14px;gap:10px;align-content:center}
 #meta .meta-coming .meta-coming-status{color:var(--ah-gold);font-size:17px;font-weight:700}
 #meta .meta-coming .meta-coming-description{max-width:520px;color:var(--ah-text);font-size:14px;font-weight:400;line-height:1.55}
+
+/* META moving title, with an unobstructed static icon and no chevron. */
+#home .menu #metaHomeButton{grid-template-columns:23px minmax(0,1fr);border-color:#e4bd70!important;background:linear-gradient(112deg,#354334,#253b4c 38%,#273448)!important;box-shadow:0 0 0 1px rgba(231,192,117,.34),0 0 12px rgba(231,192,117,.25)!important;overflow:hidden}
+#home .menu #metaHomeButton::after{display:none!important;content:none!important}
+#home .menu #metaHomeButton .meta-marquee{position:relative;display:grid;place-items:center;min-height:28px;overflow:hidden;width:100%;font:800 20px/1.2 system-ui,sans-serif;letter-spacing:1.9px;color:#ffe4a8;text-shadow:0 0 8px rgba(237,185,84,.34)}
+#home .menu #metaHomeButton .meta-marquee-text{display:block;white-space:nowrap}
+body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{position:absolute;top:50%;left:100%;animation:ahMetaMarquee 5.2s linear infinite}
+@keyframes ahMetaMarquee{0%{left:100%;transform:translate(0,-50%)}100%{left:0;transform:translate(-100%,-50%)}}
+@media(prefers-reduced-motion:reduce){body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{position:static;animation:none;transform:none}}
