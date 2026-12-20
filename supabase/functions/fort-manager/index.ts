@@ -149,6 +149,11 @@ Deno.serve(async req => {
       }, 401);
     }
 
+    // Do not recreate an erased account from an old Telegram session.
+    const {data:erased,error:eraseError}=await db.rpc("hub_erasure_gate",{p_actor:user.id});
+    if(eraseError)throw eraseError;
+    if(erased)return reply({error:"Аккаунт удалён. Закройте приложение. Для повторной регистрации откройте его позже."},403);
+
     // Обновляем профиль Telegram, не изменяя полномочия.
 
     const { error: save } = await db.from("users").upsert({
@@ -244,7 +249,6 @@ Deno.serve(async req => {
     // Ограничения для пользователей без гильдии.
 
     const restrictedActions = [
-      "map_data",
       "list_forts",
       "list_applications"
     ];
@@ -259,6 +263,14 @@ Deno.serve(async req => {
       }, 403);
     }
 
+    if (action === "profile_nickname") {
+      if (typeof payload.nickname !== "string") return reply({error:"Введите игровой ник"},400);
+      const nickname=payload.nickname.normalize("NFC").trim();
+      if (Array.from(nickname).length < 2 || Array.from(nickname).length > 32 || /[\p{Cc}\p{Cf}<>]/u.test(nickname)) return reply({error:"Ник должен содержать от 2 до 32 символов без управляющих символов"},400);
+      const {data,error}=await db.from("users").update({nickname}).eq("telegram_id",user.id).select("nickname").single();
+      if(error)throw error;
+      return reply({success:true,nickname:data.nickname});
+    }
     if (action === "push_pref") {
       if (typeof payload.enabled === "boolean") {
         const {error} = await db.from("hub_push_prefs").upsert({recipient:user.id,enabled:payload.enabled});
@@ -307,6 +319,11 @@ Deno.serve(async req => {
 
     // Карта сервера 1269. Только чтение.
 
+    if (action === "map_edit") {
+      const {data,error} = await db.rpc("hub_map_edit",{p_actor:user.id,p_payload:payload});
+      if(error) return reply({error:error.message},400);
+      return reply(data);
+    }
     if (action === "map_journal") {
       const result = await db.from("map_events").select("id,event,fort_id,occurred_at,payload").gt("id",49).in("event",["fort.assigned","fort.released","fort.owner_changed","fort.contested"]).order("occurred_at",{ascending:false}).order("id",{ascending:false}).limit(100);
       if(result.error) throw result.error;

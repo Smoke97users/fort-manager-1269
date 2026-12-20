@@ -102,7 +102,7 @@ Deno.serve(async req=>{
    // Optional notification; the request remains available in the owner's panel even if delivery fails.
    try{
     const {data:owners}=await db.from("users").select("telegram_id").eq("server_role","owner");
-    await Promise.allSettled((owners||[]).map(u=>fetch("https://api.telegram.org/bot"+bot+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:u.telegram_id,text:"Alliance Hub: новый запрос по персональным данным. Откройте Настройки → Конфиденциальность."}),signal:AbortSignal.timeout(6000)})));
+    await Promise.allSettled((owners||[]).map(u=>fetch("https://api.telegram.org/bot"+bot+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:u.telegram_id,text:"Alliance Hub: новый запрос по персональным данным. Откройте «О приложении» → «Обратиться к администратору»."}),signal:AbortSignal.timeout(6000)})));
    }catch{}
    return reply({success:true});
   }
@@ -111,6 +111,12 @@ Deno.serve(async req=>{
    const {data,error}=await db.from("hub_privacy_requests").select("id,requester,kind,message,status,response,created_at,answered_at").eq("status","pending").order("created_at",{ascending:true}).limit(100);
    if(error)throw error;
    return reply({success:true,requests:data});
+  }
+  if(b.action==="erase"){
+   if(!Number.isSafeInteger(b.id)||b.id<=0||b.confirm!==true)return reply({error:"Confirmation required"},400);
+   const {data,error}=await db.rpc("hub_erase_account",{p_owner:user.id,p_request:b.id});
+   if(error)return reply({error:"Automatic erasure needs individual review: verify roles and shared records.",code:"manual_review"},409);
+   return reply(data,200);
   }
   if(b.action==="answer"){
    if(!Number.isSafeInteger(b.id)||b.id<=0||typeof b.response!=="string"||!b.response.trim()||b.response.length>1000)return reply({error:"Invalid response"},400);

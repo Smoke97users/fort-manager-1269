@@ -1,0 +1,9 @@
+# Alliance Hub — compliance and operational notes (2026-12-20)
+Independent guild coordination only; no Nexters affiliation. Not a legal certification.
+- Game account credentials, sessions, API automation and screenshot recognition disabled; old map ingestion endpoints retired. Manual guild ranking and fort map remain.
+- Telegram public-channel scraping disabled. Owner updates factual reward information manually; source directory and redemption link point outside the app.
+- Current UI uses original typographic icons rather than unidentified raster artwork. User-submitted content still requires rights review.
+- Public database table grants are closed; RLS is enabled. Backend verifies Telegram signatures and uses stored server roles. Trigger-only RPC grants revoked. Security review does not establish that every role/action combination works in Telegram.
+- Privacy requests available through the About section; ordinary-account erasure is transactional and owner-approved. Privileged and shared dispute records require individual review. Existing Telegram sessions are blocked temporarily, internal snapshot retention is seven days. Inspect third-party backups and residual mentions in shared text and notification metadata when fulfilling a request. Do not promise deletion from other participants' devices or Telegram history.
+- Owner must still publish GDPR controller identity and adequate contact details, verify processors/transfer safeguards and retention periods, assess any German DDG imprint duty, and seek written Nexters clarification if desired. Operator declined public personal details for now. Consider qualified German legal review before wider distribution.
+- Rules: https://www.nexters.com/hwa/tos/ ; https://telegram.org/tos ; https://eur-lex.europa.eu/eli/reg/2016/679/oj ; https://www.gesetze-im-internet.de/ddg/__5.html
