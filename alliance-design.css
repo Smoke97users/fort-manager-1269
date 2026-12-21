@@ -306,3 +306,20 @@ body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-conten
 #metaSkinCalculator .meta-coming{display:grid;place-items:center;gap:10px;text-align:center;padding:18px 14px;background:var(--ah-panel);border:1px solid #3b5064;border-radius:10px;box-shadow:none}
 #metaSkinCalculator .meta-coming-status{margin:0;color:var(--ah-gold);font-weight:700}
 #metaSkinCalculator .meta-coming-description{margin:0;color:var(--ah-muted);font-size:14px;line-height:1.55}
+
+/* Skin stone calculator: compact two independent cards for small screens. */
+#metaSkinCalculator .skin-calculator-stack{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+#metaSkinCalculator .skin-calc-card{margin:0;padding:11px 12px;border:1px solid #40576b;border-radius:10px;background:var(--ah-panel);box-shadow:none;text-align:left;min-width:0}
+#metaSkinCalculator .skin-calc-card h3{margin:0 0 9px;color:var(--ah-gold);font:700 16px/1.3 system-ui,sans-serif;text-align:left}
+#metaSkinCalculator .skin-calc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#metaSkinCalculator .skin-calc-fields label{min-width:0;display:grid;gap:5px;margin:0;color:var(--ah-muted);font:500 12px/1.3 system-ui,sans-serif}
+#metaSkinCalculator .skin-calc-fields input{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:8px 10px;margin:0;text-align:center;border:1px solid #53687d;border-radius:8px;background:#102131;color:var(--ah-text);font:650 17px/1.2 system-ui,sans-serif;box-shadow:none}
+#metaSkinCalculator .skin-calc-fields input[aria-invalid=true]{border-color:#eaa0a0}
+#metaSkinCalculator .skin-calc-result{display:grid;gap:3px;margin-top:10px;text-align:center;border-radius:8px;background:#102131;padding:8px 5px}
+#metaSkinCalculator .skin-calc-result small{color:var(--ah-muted);font-size:12px}
+#metaSkinCalculator .skin-calc-result strong{color:#e6c578;font:750 27px/1.16 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#metaSkinCalculator .skin-calc-result p{margin:2px 0 0;color:#eaa0a0;font-size:12px;line-height:1.35}
+#metaSkinCalculator .skin-calc-result p[hidden]{display:none}
+#metaSkinCalculator .skin-calc-note,#metaSkinCalculator .skin-calc-source{margin:8px 2px;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif;text-align:left}
+#metaSkinCalculator .skin-calc-source a{color:var(--ah-gold)}
+@media(min-width:850px){#metaSkinCalculator .skin-calculator-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
