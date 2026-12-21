@@ -298,3 +298,11 @@ body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{position:absolut
 #home .menu #metaHomeButton .meta-marquee-text{white-space:normal;text-align:center;overflow-wrap:anywhere}
 body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-content;white-space:nowrap;animation-duration:16s}
 @media(prefers-reduced-motion:reduce){body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:auto;white-space:normal;text-align:center}}
+
+/* Developer-only META navigation. */
+#meta .meta-tools,#metaCalculators .meta-tools{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+#meta .meta-tools .meta-tool,#metaCalculators .meta-tools .meta-tool{display:grid;grid-template-columns:23px minmax(0,1fr) 9px;align-items:center;gap:9px;text-align:left;margin:0;min-height:53px;padding:10px 12px;border:1px solid #40576b;border-radius:10px;background:var(--ah-panel);color:var(--ah-text);font-weight:650;box-shadow:none}
+#meta .meta-tools .meta-tool::after,#metaCalculators .meta-tools .meta-tool::after{content:"›";font-size:21px;color:var(--ah-muted);line-height:1}
+#metaSkinCalculator .meta-coming{display:grid;place-items:center;gap:10px;text-align:center;padding:18px 14px;background:var(--ah-panel);border:1px solid #3b5064;border-radius:10px;box-shadow:none}
+#metaSkinCalculator .meta-coming-status{margin:0;color:var(--ah-gold);font-weight:700}
+#metaSkinCalculator .meta-coming-description{margin:0;color:var(--ah-muted);font-size:14px;line-height:1.55}
