@@ -282,8 +282,8 @@ body.hub-animate #home .menu #metaHomeButton{animation:ahMetaGlow 3s ease-in-out
 #home .menu #metaHomeButton::after{display:none!important;content:none!important}
 #home .menu #metaHomeButton .meta-marquee{position:relative;display:grid;place-items:center;min-height:28px;overflow:hidden;width:100%;font:800 20px/1.2 system-ui,sans-serif;letter-spacing:1.9px;color:#ffe4a8;text-shadow:0 0 8px rgba(237,185,84,.34)}
 #home .menu #metaHomeButton .meta-marquee-text{display:block;white-space:nowrap}
-body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{position:absolute;top:50%;left:100%;animation:ahMetaMarquee 5.2s linear infinite}
-@keyframes ahMetaMarquee{0%{left:100%;transform:translate(0,-50%)}100%{left:0;transform:translate(-100%,-50%)}}
+body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{position:absolute;top:50%;left:0;transform:translate(0,-50%);animation:ahMetaMarquee 12s ease-in-out infinite alternate}
+@keyframes ahMetaMarquee{0%{left:0;transform:translate(0,-50%)}100%{left:100%;transform:translate(-100%,-50%)}}
 @media(prefers-reduced-motion:reduce){body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{position:static;animation:none;transform:none}}
 
 /* META preview for members; actual staging route remains owner-only. */
@@ -294,15 +294,15 @@ body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{position:absolut
 #metaComingDialog button.full-button{margin:0;min-height:42px;width:100%;border-radius:8px}
 
 /* Longer META ticker with a readable static fallback. */
-#home .menu #metaHomeButton .meta-marquee{font-size:15px;letter-spacing:.35px;line-height:1.3}
+#home .menu #metaHomeButton .meta-marquee{font-size:19px;letter-spacing:.35px;line-height:1.3}
 #home .menu #metaHomeButton .meta-marquee-text{white-space:normal;text-align:center;overflow-wrap:anywhere}
-body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-content;white-space:nowrap;animation-duration:16s}
+body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-content;max-width:100%;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:auto;white-space:normal;text-align:center}}
 
 /* Developer-only META navigation. */
-#meta .meta-tools,#metaCalculators .meta-tools{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 8px}
-#meta .meta-tools .meta-tool,#metaCalculators .meta-tools .meta-tool{display:grid;grid-template-columns:23px minmax(0,1fr) 9px;align-items:center;gap:9px;text-align:left;margin:0;min-height:53px;padding:10px 12px;border:1px solid #40576b;border-radius:10px;background:var(--ah-panel);color:var(--ah-text);font-weight:650;box-shadow:none}
-#meta .meta-tools .meta-tool::after,#metaCalculators .meta-tools .meta-tool::after{content:"›";font-size:21px;color:var(--ah-muted);line-height:1}
+#meta .meta-tools,:is(#metaCalculators,#metaHeroCalculators,#metaTitanCalculators) .meta-tools{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+#meta .meta-tools .meta-tool,:is(#metaCalculators,#metaHeroCalculators,#metaTitanCalculators) .meta-tools .meta-tool{display:grid;grid-template-columns:23px minmax(0,1fr) 9px;align-items:center;gap:9px;text-align:left;margin:0;min-height:53px;padding:10px 12px;border:1px solid #40576b;border-radius:10px;background:var(--ah-panel);color:var(--ah-text);font-weight:650;box-shadow:none}
+#meta .meta-tools .meta-tool::after,:is(#metaCalculators,#metaHeroCalculators,#metaTitanCalculators) .meta-tools .meta-tool::after{content:"›";font-size:21px;color:var(--ah-muted);line-height:1}
 #metaSkinCalculator .meta-coming{display:grid;place-items:center;gap:10px;text-align:center;padding:18px 14px;background:var(--ah-panel);border:1px solid #3b5064;border-radius:10px;box-shadow:none}
 #metaSkinCalculator .meta-coming-status{margin:0;color:var(--ah-gold);font-weight:700}
 #metaSkinCalculator .meta-coming-description{margin:0;color:var(--ah-muted);font-size:14px;line-height:1.55}
