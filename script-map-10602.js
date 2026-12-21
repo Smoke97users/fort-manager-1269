@@ -8,7 +8,7 @@ const canApply=()=>['leader','representative'].includes(state?.user.guild_role)&
 tg?.ready();tg?.expand();
 const unavailable=[];
 function showPage(id){
- if(['meta','metaCalculators','metaSkinCalculator','metaGlyphCalculator','metaArtifactCalculator','metaRelicCalculator','metaSparkCalculator'].includes(id)&&state?.user?.server_role!=='owner'){const dialog=el('metaComingDialog');if(dialog&&!dialog.open)dialog.showModal();return;}
+ if(['meta','metaCalculators','metaSkinCalculator','metaGlyphCalculator','metaArtifactCalculator','metaRelicCalculator','metaSparkCalculator','metaTitanLevelCalculator'].includes(id)&&state?.user?.server_role!=='owner'){const dialog=el('metaComingDialog');if(dialog&&!dialog.open)dialog.showModal();return;}
  if(['adminRequests','admin','mapSettings','fortAdmin','territories','manageGuilds','editGuild','archive','fortEdit','bulkForts','contentAdmin'].includes(id)&&state?.user.role!=='admin')return;
  if(unavailable.includes(id)){alert('Этот раздел будет подключён в следующем обновлении.');return;}
  if(['application','fortAdmin','fortEdit','bulkForts'].includes(id))return;
@@ -67,7 +67,7 @@ async function run(action='state',payload={}){
  try{
  const result=await api(action,payload);
  if(!Array.isArray(result.guilds)||!result.user)throw Error('Некорректный ответ профиля');
- state=result;render();if(['meta','metaCalculators','metaSkinCalculator','metaGlyphCalculator','metaArtifactCalculator','metaRelicCalculator','metaSparkCalculator'].includes(activePage())&&state?.user?.server_role!=='owner')showPage('home');
+ state=result;render();if(['meta','metaCalculators','metaSkinCalculator','metaGlyphCalculator','metaArtifactCalculator','metaRelicCalculator','metaSparkCalculator','metaTitanLevelCalculator'].includes(activePage())&&state?.user?.server_role!=='owner')showPage('home');
  text('connection','');
  if(!fortsLoaded||mapPages.has(activePage()))try{await loadForts();}catch(e){text('connection','Профиль подключён. '+e.message);}
  return true;
