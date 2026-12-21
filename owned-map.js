@@ -25,7 +25,7 @@ if(!role()||!editMode)return;
  const fields=document.createElement('div');fields.className='own-editor-fields';
  const q=document.createElement('input');q.placeholder='Найти гильдию';q.setAttribute('aria-label','Поиск нового владельца');
  const select=document.createElement('select');select.setAttribute('aria-label','Новый владелец');
- let op='assign';const fill=()=>{const prev=select.value;select.replaceChildren(new Option('Выберите нового владельца',''));for(const g of data.guilds.filter(g=>g.name.toLowerCase().includes(q.value.toLowerCase()))){select.add(new Option(g.name,String(g.id)));}if([...select.options].some(o=>o.value===prev))select.value=prev;};fill();fields.append(q,select);box.append(fields);
+ let op='assign';const fill=()=>{const prev=select.value;select.replaceChildren(new Option('Выберите нового владельца',''));for(const g of data.guilds.filter(g=>g.name.toLowerCase().includes(q.value.toLowerCase()))){select.add(rawOption(g.name,String(g.id)));}if([...select.options].some(o=>o.value===prev))select.value=prev;};fill();fields.append(q,select);box.append(fields);
  const actions=document.createElement('div');actions.className='own-editor-actions';
  let release=null;if(f.owner_guild_id!=null||f.contested){release=button(actions,'Освободить',()=>{if(busy)return;op=op==='release'?'assign':'release';if(op==='release')select.value='';syncDraft();},'own-release');release.setAttribute('aria-pressed','false');}
  const save=button(actions,'Сохранить',async()=>{if(save.disabled||busy)return;save.disabled=true;try{await edit(f,op,op==='assign'?Number(select.value):undefined);}finally{if(save.isConnected)syncDraft();}},'own-save');

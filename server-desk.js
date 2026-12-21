@@ -4,13 +4,13 @@ function deskField(form,title,type,choices=[]){
  const label=document.createElement('label');label.textContent=title;
  const input=document.createElement(type==='select'?'select':type==='textarea'?'textarea':'input');
  if(input.tagName==='INPUT')input.type=type;
- for(const [id,name] of choices)input.add(new Option(name,id));
+ for(const [id,name,raw] of choices)input.add(raw?rawOption(name,id):new Option(name,id));
  label.append(input);form.append(label);return input;
 }
 function deskForm(area,section,result){
  if(section==='events'&&!result.admin || section==='agreements'&&!result.leader)return;
  const form=document.createElement('form');area.append(form);
- const guildOptions=(state.guilds||[]).map(g=>[g.id,g.name]);
+ const guildOptions=(state.guilds||[]).filter(g=>g.active!==false).map(g=>[g.id,g.name,true]);
  let collect,action;
  if(section==='events'){
   const title=deskField(form,'Событие','text'),date=deskField(form,'Дата и время','datetime-local'),details=deskField(form,'Описание','textarea');
@@ -27,14 +27,17 @@ function deskForm(area,section,result){
   const guild=deskField(form,'Гильдия','select',[['','Не указана'],...guildOptions]);
   const query=deskField(form,'Ник игрока','text');
   const player=deskField(form,'Игрок','select',[['','Не указан']]);
-  guild.onchange=()=>player.replaceChildren(new Option('Не указан',''));
+  let playerSearchTicket=0;
+  guild.onchange=()=>{++playerSearchTicket;player.replaceChildren(new Option('Не указан',''));};
+  query.oninput=()=>{++playerSearchTicket;player.replaceChildren(new Option('Не указан',''));};
   button(form,'Найти игрока',async()=>{
-   try{const id=guild.value;
-    if(!id||query.value.trim().length<2)throw Error('Выберите гильдию и введите минимум два символа ника.');
-    const d=await api('player_search',{query:query.value.trim()});if(id!==guild.value)return;
-    const matches=d.players.filter(p=>p.guild_name===guild.selectedOptions[0].text);
+   try{const id=guild.value,term=query.value.trim(),ticket=++playerSearchTicket;
+    if(!id||term.length<2)throw Error('Выберите гильдию и введите минимум два символа ника.');
+    const d=await api('player_search',{query:term});if(ticket!==playerSearchTicket||id!==guild.value||term!==query.value.trim()||!form.isConnected)return;
+    const guildName=(state.guilds||[]).find(g=>String(g.id)===id)?.name;
+    const matches=(d.players||[]).filter(p=>p.guild_id!=null?String(p.guild_id)===id:!!guildName&&p.guild_name===guildName);
     player.replaceChildren(new Option(matches.length?'Не указан':'Игроки не найдены',''));
-    for(const p of matches)player.add(new Option(p.nickname,p.player_id));
+    for(const p of matches)player.add(rawOption(p.nickname,p.player_id));
    }catch(error){alert(error.message);}
   },'full-button');
   const coords=deskField(form,'Координаты','text');coords.placeholder='555:555';coords.pattern='[0-9]{1,6}\\s*:\\s*[0-9]{1,6}';
@@ -73,9 +76,9 @@ async function openDesk(section,mode){
   if(result.reviewer&&caseMode==='mine'&&!result.items.every(item=>typeof item.mine==='boolean')){line(area,'Для просмотра только своих жалоб требуется обновление сервера. Все доступные жалобы находятся в разделе рассмотрения.');return;}
   if(!items.length){const empty=document.createElement('p');empty.className='case-empty';empty.textContent=caseMode==='review'?'Жалоб пока нет.':'Вы ещё не подавали жалобы.';area.append(empty);}
   for(const item of items){
-   const box=card(area,item.title||deskNames[item.kind]);
+   const box=card(area,item.title||deskNames[item.kind],!!item.title);
    if(item.date||item.created)line(box,dateLabel(item.date||item.created));
-   for(const value of [item.guild,item.player,item.coordinates,item.from&&item.from+' → '+item.to,item.body,deskNames[item.status]])if(value)line(box,value);
+   for(const value of [item.guild,item.player,item.coordinates,item.from&&item.from+' → '+item.to,item.body])if(value)line(box,value,true);if(deskNames[item.status])line(box,deskNames[item.status]);
    if(item.image){const img=document.createElement('img');img.src=item.image;img.alt='Скриншот нарушения';img.style.maxWidth='100%';box.append(img);}
    const statuses=section==='cases'&&result.reviewer&&caseMode==='review'?['review','resolved','rejected']:section==='agreements'&&item.status==='pending'&&result.leader?(item.incoming?['accepted','rejected']:item.outgoing?['withdrawn']:[]):[];
    for(const status of statuses.filter(s=>s!==item.status))button(box,deskNames[status],async()=>{
