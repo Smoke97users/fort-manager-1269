@@ -7,8 +7,11 @@ function lockAction(){busy=true;let done;busyDone=new Promise(resolve=>{done=res
 const canApply=()=>['leader','representative'].includes(state?.user.guild_role)&&state.guilds.some(g=>g.id===state.user.guild_id);
 tg?.ready();tg?.expand();
 const unavailable=[];
+// Only these database routes are released. Other meta routes stay owner-only by default.
+const metaPublishedPages=new Set(['meta','metaCalculators','metaHeroCalculators','metaTitanCalculators','metaSkinCalculator','metaGlyphCalculator','metaArtifactCalculator','metaRelicCalculator','metaSparkCalculator','metaTitanLevelCalculator','metaTitanSkinCalculator','metaTitanArtifactCalculator']);
+function isMetaStaging(id){return typeof id==='string'&&id.startsWith('meta')&&!metaPublishedPages.has(id);}
 function showPage(id){
- if(['meta','metaCalculators','metaHeroCalculators','metaTitanCalculators','metaSkinCalculator','metaGlyphCalculator','metaArtifactCalculator','metaRelicCalculator','metaSparkCalculator','metaTitanLevelCalculator','metaTitanSkinCalculator','metaTitanArtifactCalculator'].includes(id)&&state?.user?.server_role!=='owner'){const dialog=el('metaComingDialog');if(dialog&&!dialog.open)dialog.showModal();return;}
+ if(isMetaStaging(id)&&state?.user?.server_role!=='owner')return;
  if(['adminRequests','admin','mapSettings','fortAdmin','territories','manageGuilds','editGuild','archive','fortEdit','bulkForts','contentAdmin'].includes(id)&&state?.user.role!=='admin')return;
  if(unavailable.includes(id)){alert('Этот раздел будет подключён в следующем обновлении.');return;}
  if(['application','fortAdmin','fortEdit','bulkForts'].includes(id))return;
@@ -67,7 +70,7 @@ async function run(action='state',payload={}){
  try{
  const result=await api(action,payload);
  if(!Array.isArray(result.guilds)||!result.user)throw Error('Некорректный ответ профиля');
- state=result;render();if(['meta','metaCalculators','metaHeroCalculators','metaTitanCalculators','metaSkinCalculator','metaGlyphCalculator','metaArtifactCalculator','metaRelicCalculator','metaSparkCalculator','metaTitanLevelCalculator','metaTitanSkinCalculator','metaTitanArtifactCalculator'].includes(activePage())&&state?.user?.server_role!=='owner')showPage('home');
+ state=result;render();if(isMetaStaging(activePage())&&state?.user?.server_role!=='owner')showPage('home');
  text('connection','');
  if(!fortsLoaded||mapPages.has(activePage()))try{await loadForts();}catch(e){text('connection','Профиль подключён. '+e.message);}
  return true;
