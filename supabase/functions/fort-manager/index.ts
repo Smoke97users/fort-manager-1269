@@ -442,6 +442,11 @@ Deno.serve(async req => {
     }
 
     // Серверная проверка доступа к чатам.
+    // Telegram authentication is not completed Alliance Hub registration.
+    // Reading stays public; only active, confirmed guild members and administrators can send.
+    if (action === "chat_send" && !isAdmin && !hasGuild) {
+      return reply({ error: "Для отправки сообщений необходимо зарегистрироваться." }, 403);
+    }
 
     const chatActions = [
       "chat_list",
