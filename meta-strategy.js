@@ -26,23 +26,21 @@ const groups=[
 ];
 const node=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e;};
 const card=()=>node('div',undefined,'meta-strategy-card');
-const own=()=>state?.user?.server_role==='owner';
 window.setMetaStrategyTab=function(tab){
- if(!own()||!['rank','teams'].includes(tab))return;
+ if(!['rank','teams'].includes(tab))return;
  for(const [key,cap] of [['rank','Rank'],['teams','Teams']]){
   document.getElementById('metaStrategy'+cap).hidden=key!==tab;
   document.getElementById('metaStrategy'+cap+'Tab').setAttribute('aria-pressed',String(key===tab));
  }
 };
 window.renderMetaStrategy=function(){
- if(!own())return;
  const rank=document.getElementById('metaStrategyRank'),teams=document.getElementById('metaStrategyTeams');
  if(rank.childElementCount)return;
- const c=card();c.append(node('h3','Рейтинг Арены'),node('p',ranking.period),node('p','Сводный балл (0–100), не процент побед.'));
+ const c=card(),head=node('div',undefined,'meta-rank-head');head.append(node('h3','Рейтинг Арены'),node('p',ranking.period),node('p','Сводный балл (0–100), не процент побед.'));c.append(head);
  for(const [i,[name,score]] of ranking.heroes.entries()){const row=node('div',undefined,'meta-rank-row');row.append(node('span',String(i+1),'meta-rank-place'),node('span',name,'meta-hero-name'),node('span',score.toFixed(1),'meta-rank-score'));c.append(row);}
  rank.append(c);
- const intro=card();intro.append(node('h3','Рекомендованные составы сообщества'),node('p','Подборки из открытых гайдов, не рейтинг по победам. Эффективность зависит от прокачки и противника.'),node('p','Данные добавлены 21.12.2026'));teams.append(intro);
- for(const group of groups){const g=card();g.append(node('h3',group.name));for(const team of group.teams){const t=node('div',undefined,'meta-team'),list=node('div',undefined,'meta-team-heroes');t.append(node('h4',team.title));for(const hero of team.heroes)list.append(node('span',hero));t.append(list);g.append(t);}teams.append(g);}
+ const intro=node('div',undefined,'meta-strategy-intro');intro.append(node('p','Подборки из открытых гайдов, не рейтинг по победам. Эффективность зависит от прокачки и противника.'),node('p','Данные добавлены 21.12.2026'));teams.append(intro);
+ for(const group of groups){const g=node('section',undefined,'meta-team-group');g.append(node('h3',group.name,'meta-group-title'));for(const team of group.teams){const t=node('div',undefined,'meta-team'),list=node('div',undefined,'meta-team-heroes');t.append(node('h4',team.title));for(const hero of team.heroes)list.append(node('span',hero));t.append(list);g.append(t);}teams.append(g);}
 };
-if(own()&&document.body.dataset.page==='metaStrategy')window.renderMetaStrategy();
+window.renderMetaStrategy();
 })();
