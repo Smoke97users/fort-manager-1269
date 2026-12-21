@@ -323,3 +323,28 @@ body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-conten
 #metaSkinCalculator .skin-calc-note,#metaSkinCalculator .skin-calc-source{margin:8px 2px;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif;text-align:left}
 #metaSkinCalculator .skin-calc-source a{color:var(--ah-gold)}
 @media(min-width:850px){#metaSkinCalculator .skin-calculator-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Glyph calculator — matching the existing resource calculator panels. */
+#metaGlyphCalculator [hidden]{display:none!important}
+#metaGlyphCalculator .glyph-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 8px;padding:4px;background:#102131;border:1px solid #40576b;border-radius:10px}
+#metaGlyphCalculator .glyph-mode button{min-height:40px;margin:0;padding:7px 4px;box-shadow:none;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ah-muted);font:650 13px/1.2 system-ui,sans-serif}
+#metaGlyphCalculator .glyph-mode button.selected{background:#263f54;border-color:#536b81;color:var(--ah-text)}
+#metaGlyphCalculator .glyph-card{margin:0 0 8px;padding:11px 12px;border:1px solid #40576b;border-radius:10px;background:var(--ah-panel);box-shadow:none;text-align:left;min-width:0}
+#metaGlyphCalculator .glyph-row{min-width:0;margin:0;padding:0}
+#metaGlyphCalculator .glyph-row:not([hidden])+.glyph-row:not([hidden]){margin-top:10px;padding-top:10px;border-top:1px solid #40576b}
+#metaGlyphCalculator .glyph-row h3{margin:0 0 7px;color:var(--ah-gold);font:700 15px/1.3 system-ui,sans-serif;text-align:left}
+#metaGlyphCalculator .glyph-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#metaGlyphCalculator .glyph-fields label,#metaGlyphCalculator .glyph-cap{min-width:0;display:grid;gap:5px;margin:0;color:var(--ah-muted);font:500 12px/1.3 system-ui,sans-serif}
+#metaGlyphCalculator .glyph-fields input,#metaGlyphCalculator .glyph-cap select{box-sizing:border-box;width:100%;min-width:0;min-height:42px;padding:8px 10px;margin:0;text-align:center;border:1px solid #53687d;border-radius:8px;background:#102131;color:var(--ah-text);font:650 17px/1.2 system-ui,sans-serif;box-shadow:none}
+#metaGlyphCalculator .glyph-fields input[aria-invalid=true],#metaGlyphCalculator .glyph-cap select[aria-invalid=true]{border-color:#eaa0a0}
+#metaGlyphCalculator .glyph-cap{margin-top:12px}
+#metaGlyphCalculator .glyph-row-total{margin:5px 0 0;text-align:right;color:var(--ah-muted);font:500 12px/1.3 system-ui,sans-serif}
+#metaGlyphCalculator .glyph-result{display:grid;gap:8px;margin-top:12px;text-align:center;border-radius:8px;background:#102131;padding:10px 8px}
+#metaGlyphCalculator .glyph-resource{display:grid;gap:3px}
+#metaGlyphCalculator .glyph-resource small,#metaGlyphCalculator .glyph-extra small{color:var(--ah-muted);font-size:12px}
+#metaGlyphCalculator .glyph-resource strong{color:#c4a8f3;font:750 27px/1.16 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#metaGlyphCalculator .glyph-spheres{border-top:1px solid #40576b;padding-top:9px}
+#metaGlyphCalculator .glyph-spheres strong{color:#e6c578}
+#metaGlyphCalculator .glyph-extra{display:grid;gap:2px;color:var(--ah-text);font-size:13px;font-variant-numeric:tabular-nums}
+#metaGlyphCalculator .glyph-error{margin:0;color:#eaa0a0;font-size:12px;line-height:1.35}
+#metaGlyphCalculator .glyph-note{margin:10px 0 0;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif;text-align:left}
