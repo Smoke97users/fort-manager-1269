@@ -2,6 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 if(!$('homeRewards'))return;
+for(const id of ['rewardMissionLabel','rewardCodesLabel','rewardRedeem','rewardMissionValue','rewardMissionName','rewardMissionUntil','rewardCodeList','rewardStatus','rewardSource','rewardEditTitle','rewardEditHelp','rewardEditSave','rewardEditStatus'])$(id)?.setAttribute('data-no-translate','');
 const endpoint='https://anplyqujafmxblmmsbad.supabase.co/functions/v1/alliance-rewards';
 const labels={ru:['Секретная миссия','Промокоды','Активировать','Официальный канал ↗','Загрузка…','Нет подтверждённых кодов','До','МСК','Обновлено','Не удалось загрузить подарки','Скопировано','Скопировать','Пока нет миссии'],en:['Secret mission','Promo codes','Redeem','Official channel ↗','Loading…','No confirmed codes','Until','MSK','Updated','Feed unavailable','Copied','Copy','No mission yet'],uk:['Секретна місія','Промокоди','Активувати','Офіційний канал ↗','Завантаження…','Немає підтверджених кодів','До','МСК','Оновлено','Не вдалося завантажити подарунки','Скопійовано','Копіювати','Поки немає місії']};
 let data=null,loading=false,error=false,lastFetch=0;
@@ -26,7 +27,7 @@ function render(){
 async function load(force=false){if(loading||(!force&&Date.now()-lastFetch<60000))return;loading=true;if(!data)render();try{const r=await fetch(endpoint,{signal:AbortSignal.timeout(25000)});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.items))throw Error('offline');data=d;error=false;lastFetch=Date.now();}catch{error=true;}finally{loading=false;render();}}
 $('rewardSource').addEventListener('click',event=>{const tg=window.Telegram?.WebApp;if(!tg?.openTelegramLink)return;try{tg.openTelegramLink('https://t.me/herowarsalliance');event.preventDefault();}catch{}});
 $('rewardRedeem').onclick=()=>link('https://hwa.nexters.com/bonus-program');
-$('hubLang')?.addEventListener('change',()=>setTimeout(render,0));
+$('hubLang')?.addEventListener('change',()=>setTimeout(()=>{render();checkEditor();if(editStatus.textContent){const index=Object.values(editCopy).some(a=>a[4]===editStatus.textContent)?4:Object.values(editCopy).some(a=>a[5]===editStatus.textContent)?5:0;if(index)editStatus.textContent=ec()[index];}},0));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();load();}});
 setInterval(()=>{if(!document.hidden){render();load();}},60000);
 
@@ -36,7 +37,7 @@ const ec=()=>editCopy[document.documentElement.lang]||editCopy.ru;
 function checkEditor(){const owner=typeof state!=='undefined'&&state?.user?.server_role==='owner';edit.hidden=!owner;const a=ec();$('rewardSource').textContent=a[0];$('rewardEditTitle').textContent=a[1];$('rewardEditHelp').textContent=a[2];save.textContent=a[3];}
 function mskLine(d){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(d));}
 edit.addEventListener('toggle',()=>{if(edit.open)field.value=(data?.items||[]).map(i=>i.value+' | '+(i.expires_at?mskLine(i.expires_at):'?')).join('\n');});
-save.onclick=async()=>{if(save.disabled)return;save.disabled=true;editStatus.textContent='';try{const items=field.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const unknown=line.match(/^([A-Z0-9][A-Z0-9_-]{2,39})\s*\|\s*\?$/);if(unknown&&!/^\d{1,2}-\d{1,2}$/.test(unknown[1]))return {kind:'code',value:unknown[1],expires_at:null};const m=line.match(/^([A-Z0-9_-]+)\s*\|\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})$/);if(!m)throw Error('format');const exp=new Date(m[2]+'T'+m[3]+':00+03:00');if(!Number.isFinite(exp.getTime())||mskLine(exp)!==m[2]+' '+m[3])throw Error('date');return {kind:/^\d{1,2}-\d{1,2}$/.test(m[1])?'mission':'code',value:m[1],expires_at:exp.toISOString()};});if(!items.length&&!confirm('Clear all gifts?'))return;
+save.onclick=async()=>{if(save.disabled)return;save.disabled=true;editStatus.textContent='';try{const items=field.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const unknown=line.match(/^([A-Z0-9][A-Z0-9_-]{2,39})\s*\|\s*\?$/);if(unknown&&!/^\d{1,2}-\d{1,2}$/.test(unknown[1]))return {kind:'code',value:unknown[1],expires_at:null};const m=line.match(/^([A-Z0-9_-]+)\s*\|\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})$/);if(!m)throw Error('format');const exp=new Date(m[2]+'T'+m[3]+':00+03:00');if(!Number.isFinite(exp.getTime())||mskLine(exp)!==m[2]+' '+m[3])throw Error('date');return {kind:/^\d{1,2}-\d{1,2}$/.test(m[1])?'mission':'code',value:m[1],expires_at:exp.toISOString()};});if(!items.length&&!confirm('Очистить все подарки?'))return;
 const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:window.Telegram?.WebApp?.initData||'',items})});const res=await r.json();if(!r.ok||!res.success)throw Error('save');data=res;error=false;render();editStatus.textContent=ec()[4];}catch{editStatus.textContent=ec()[5];}finally{save.disabled=false;}};
 setInterval(checkEditor,1500);checkEditor();
 

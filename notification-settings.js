@@ -44,7 +44,7 @@ function renderPersonalProfile(){
  if(photo&&/^https:\/\//i.test(photo)){if(avatar.getAttribute('src')!==photo){avatar.onload=()=>{avatar.hidden=false;initial.hidden=true;};avatar.onerror=()=>{avatar.hidden=true;initial.hidden=false;};avatar.src=photo;}}
  else{avatar.hidden=true;initial.hidden=false;}
  const role=el('profileOwnRole');role.hidden=u.server_role==='owner';
- role.textContent=role.hidden?'':(el('hubUserStatus').textContent||'Гость');
+ role.textContent=role.hidden?'':({admin:'Администратор',moderator:'Модератор',leader:'Глава гильдии',representative:u.guild_position==='Генерал'?'Генерал':'Представитель',member:'Участник гильдии',guest:'Гость'}[el('hubUserStatus').dataset.status]||'Гость');
  el('profileGuildSummary').hidden=!member;
  if(member){text('profileGuildName',g.name);text('profileGuildPosition',[g.league?(g.league.endsWith('лига')?g.league:g.league+' лига'):'',u.guild_position||'Участник'].filter(Boolean).join(' · '));}
  el('registrationStatus').dataset.registered=String(member);

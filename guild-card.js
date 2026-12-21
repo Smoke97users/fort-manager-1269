@@ -52,7 +52,7 @@ async function openRolePanel(action='role_list',payload={}){
    const box=card(area,title);
    const person=document.createElement('select'),position=document.createElement('select');
    person.setAttribute('aria-label','Игрок');position.setAttribute('aria-label','Должность');
-   for(const p of players)person.add(rawOption(p.guild+' · '+p.name+' · '+(p.position||'Участник'),p.id));
+   for(const p of players)person.add(rawOption(p.guild+' · '+p.name,p.id,p.position||'Участник'));
    for(const p of positions)position.add(new Option(p,p));
    box.append(person,position);
    button(box,label,()=>openRolePanel(action,{player:person.value,position:position.value}),'full-button');
@@ -94,9 +94,9 @@ hubRenderMine=function(){
  guildPanelButton(menu,'Статистика','stats',openGuildStatistics);
 };
 async function openGuildMembers(){
- const area=hubDialog();card(area,'Состав гильдии');line(area,'Загрузка…');
+ const area=hubDialog();const loadingCard=card(area,'Состав гильдии');line(area,'Загрузка…');
  try{
-  const d=await api('guild_state');if(!el('hubDialog').open||activePage()!=='myGuildHub'||area.firstChild?.querySelector('h3')?.textContent!=='Состав гильдии')return;
+  const d=await api('guild_state');if(!el('hubDialog').open||activePage()!=='myGuildHub'||area.firstChild!==loadingCard)return;
   area.replaceChildren();card(area,'Зарегистрированные участники · '+d.members.length);
   for(const p of d.members){const r=card(area,p.nickname,true);line(r,p.position||'Член гильдии');button(r,'Профиль',()=>{el('hubDialog').close();openPlayer(p.player_id)},'hub-mini');
    if(state.user.guild_role==='leader'&&p.guild_role!=='leader'&&String(p.player_id)!==String(state.user.telegram_id))button(r,'Подать на должность',()=>openMemberRoleRequest(p),'full-button');
@@ -111,14 +111,14 @@ function openGuildRecruitment(){
  button(area,'Доска объявлений',()=>{el('hubDialog').close();el('boardKind').value='recruit';showPage('board');},'full-button');
 }
 async function openGuildSettings(){
- const g=hubGuild();if(!g)return;const area=hubDialog();card(area,'Настройки гильдии');line(area,'Загрузка…');
- try{const d=await api('card_read',{guild_id:g.id});if(!el('hubDialog').open||activePage()!=='myGuildHub'||area.firstChild?.querySelector('h3')?.textContent!=='Настройки гильдии')return;
+ const g=hubGuild();if(!g)return;const area=hubDialog();const loadingCard=card(area,'Настройки гильдии');line(area,'Загрузка…');
+ try{const d=await api('card_read',{guild_id:g.id});if(!el('hubDialog').open||activePage()!=='myGuildHub'||area.firstChild!==loadingCard)return;
  if(!d.guild||!d.can_edit){area.replaceChildren();line(area,'Недостаточно прав');return;}editGuildCard(d.guild,matchedMapGuild(g));
  }catch(e){line(area,e.message);}
 }
 async function openGuildStatistics(){
- const area=hubDialog(),g=hubGuild();if(!g)return;card(area,'Статистика');line(area,'Загрузка карты…');
- try{await loadForts();if(!el('hubDialog').open||activePage()!=='myGuildHub'||area.firstChild?.querySelector('h3')?.textContent!=='Статистика')return;
+ const area=hubDialog(),g=hubGuild();if(!g)return;const loadingCard=card(area,'Статистика');line(area,'Загрузка карты…');
+ try{await loadForts();if(!el('hubDialog').open||activePage()!=='myGuildHub'||area.firstChild!==loadingCard)return;
  area.replaceChildren();const b=card(area,'Форты и лимиты');
  const mg=matchedMapGuild(g);if(!fortsLoaded||mapError||!mg){line(b,'Нет актуальных данных карты для этой гильдии.');return;}
  const own=forts.filter(f=>!f.contested&&String(f.guild_id)===String(mg.id));

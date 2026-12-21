@@ -70,6 +70,33 @@ async function validate(data: string, token: string) {
   }
 }
 
+// Keep transport values independent of UI language. Recognize older localized clients,
+// but let the database enforce action-specific valid values and permissions.
+function normalizeInterfaceEnums(action: string, payload: Record<string, unknown>) {
+  if(!["register","role_request","guild_position_set","guild_edit","card_save","board_save"].includes(action))return;
+  const roleMap = new Map([
+    ["глава","Глава"], ["глава гильдии","Глава"], ["голова","Глава"], ["голова гільдії","Глава"], ["leader","Глава"], ["guild leader","Глава"],
+    ["генерал","Генерал"], ["general","Генерал"],
+    ["представитель","Представитель"], ["представник","Представитель"], ["representative","Представитель"],
+    ["член гильдии","Член гильдии"], ["участник","Член гильдии"], ["участник гильдии","Член гильдии"], ["член гільдії","Член гильдии"], ["учасник","Член гильдии"], ["учасник гільдії","Член гильдии"], ["guild member","Член гильдии"], ["member","Член гильдии"]
+  ]);
+  const leagueMap = new Map([
+    ["золотая","Золотая"], ["золотая лига","Золотая"], ["золото","Золотая"], ["золота","Золотая"], ["золота ліга","Золотая"], ["gold","Золотая"], ["gold league","Золотая"],
+    ["серебряная","Серебряная"], ["серебряная лига","Серебряная"], ["серебро","Серебряная"], ["срібна","Серебряная"], ["срібна ліга","Серебряная"], ["срібло","Серебряная"], ["silver","Серебряная"], ["silver league","Серебряная"],
+    ["бронзовая","Бронзовая"], ["бронзовая лига","Бронзовая"], ["бронза","Бронзовая"], ["бронзова","Бронзовая"], ["бронзова ліга","Бронзовая"], ["bronze","Бронзовая"], ["bronze league","Бронзовая"],
+    ["квалификационная","Квалификационная"], ["квалификационная лига","Квалификационная"], ["кваліфікаційна","Квалификационная"], ["кваліфікаційна ліга","Квалификационная"], ["qualifying","Квалификационная"], ["qualifying league","Квалификационная"], ["qualification league","Квалификационная"],
+    ["любая","Любая"], ["будь-яка","Любая"], ["any","Любая"], ["any league","Любая"]
+  ]);
+  const key = (v: string) => v.normalize("NFC").trim().replace(/\s+/g," ").toLowerCase();
+  if (["register","role_request","guild_position_set"].includes(action) && typeof payload.position === "string") {
+    const canonical=roleMap.get(key(payload.position));
+    if(canonical)payload.position=action==="guild_position_set"&&canonical==="Член гильдии"?"Участник":canonical;
+  }
+  if (["register","guild_edit","card_save","board_save"].includes(action) && typeof payload.league === "string") {
+    const canonical=leagueMap.get(key(payload.league));if(canonical)payload.league=canonical;
+  }
+}
+
 Deno.serve(async req => {
 
   if (req.method === "OPTIONS") {
@@ -183,6 +210,8 @@ Deno.serve(async req => {
     ) {
       return reply({ error: "Некорректный запрос" }, 400);
     }
+
+    normalizeInterfaceEnums(action, payload);
 
     // Получаем реальные полномочия из базы данных.
 
