@@ -386,36 +386,38 @@ body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-conten
 #metaArtifactCalculator .artifact-note{margin:8px 2px;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif;text-align:left}
 
 /* Hero relic calculator */
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) [hidden]{display:none!important}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-card,:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-requirements{margin:0 0 9px;padding:12px;border:1px solid #40576b;border-radius:10px;background:var(--ah-panel);box-shadow:none;text-align:left;min-width:0}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-fields label{min-width:0;display:grid;gap:5px;margin:0;color:var(--ah-muted);font:500 12px/1.3 system-ui,sans-serif}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-fields input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;margin:0;text-align:center;border:1px solid #53687d;border-radius:8px;background:#102131;color:var(--ah-text);font:650 17px/1.2 system-ui,sans-serif;box-shadow:none}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-fields input::placeholder{color:var(--ah-muted);opacity:1}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-fields input[aria-invalid=true]{border-color:#eaa0a0}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-result{display:grid;gap:5px;margin-top:12px;text-align:center;border-radius:8px;background:#102131;padding:10px 11px;font-variant-numeric:tabular-nums}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-result small{color:var(--ah-muted);font-size:12px}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-result strong{color:#e6c578;font:750 29px/1.15 system-ui,sans-serif}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-resource{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;padding:7px 0 0;border-top:1px solid #40576b;font:500 13px/1.3 system-ui,sans-serif;color:var(--ah-muted)}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-resource b{color:var(--ah-text);white-space:nowrap;font-size:15px}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-inventory{margin-top:11px;border-top:1px solid #40576b;padding-top:10px}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-inventory summary{cursor:pointer;color:var(--ah-gold);font:600 14px/1.4 system-ui,sans-serif}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-inventory .relic-fields{margin-top:10px}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-requirements h3{margin:0 0 7px;color:var(--ah-gold);font:650 14px/1.3 system-ui,sans-serif}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-requirements p{margin:4px 0;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif}
-:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator) .relic-error{margin:8px 0 0;color:#eaa0a0;font-size:12px;line-height:1.35;text-align:center}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) [hidden]{display:none!important}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-card,:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-requirements{margin:0 0 9px;padding:12px;border:1px solid #40576b;border-radius:10px;background:var(--ah-panel);box-shadow:none;text-align:left;min-width:0}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-fields label{min-width:0;display:grid;gap:5px;margin:0;color:var(--ah-muted);font:500 12px/1.3 system-ui,sans-serif}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-fields input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;margin:0;text-align:center;border:1px solid #53687d;border-radius:8px;background:#102131;color:var(--ah-text);font:650 17px/1.2 system-ui,sans-serif;box-shadow:none}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-fields input::placeholder{color:var(--ah-muted);opacity:1}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-fields input[aria-invalid=true]{border-color:#eaa0a0}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-result{display:grid;gap:5px;margin-top:12px;text-align:center;border-radius:8px;background:#102131;padding:10px 11px;font-variant-numeric:tabular-nums}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-result small{color:var(--ah-muted);font-size:12px}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-result strong{color:#e6c578;font:750 29px/1.15 system-ui,sans-serif}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-resource{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;padding:7px 0 0;border-top:1px solid #40576b;font:500 13px/1.3 system-ui,sans-serif;color:var(--ah-muted)}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-resource b{color:var(--ah-text);white-space:nowrap;font-size:15px}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-inventory{margin-top:11px;border-top:1px solid #40576b;padding-top:10px}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-inventory summary{cursor:pointer;color:var(--ah-gold);font:600 14px/1.4 system-ui,sans-serif}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-inventory .relic-fields{margin-top:10px}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-requirements h3{margin:0 0 7px;color:var(--ah-gold);font:650 14px/1.3 system-ui,sans-serif}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-requirements p{margin:4px 0;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif}
+:is(#metaRelicCalculator,#metaSparkCalculator,#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .relic-error{margin:8px 0 0;color:#eaa0a0;font-size:12px;line-height:1.35;text-align:center}
 
 #metaSparkCalculator .spark-stats{margin-top:11px}
 #metaSparkCalculator .spark-stats .relic-resource{padding:9px 0}
 
-#metaTitanLevelCalculator .titan-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 8px;padding:4px;background:#102131;border:1px solid #40576b;border-radius:10px}
-#metaTitanLevelCalculator .titan-mode button{min-height:40px;margin:0;padding:7px 4px;box-shadow:none;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ah-muted);font:650 13px/1.2 system-ui,sans-serif}
-#metaTitanLevelCalculator .titan-mode button.selected{background:#263f54;border-color:#536b81;color:var(--ah-text)}
-#metaTitanLevelCalculator .titan-level-row+ .titan-level-row:not([hidden]){border-top:1px solid #40576b;margin-top:10px;padding-top:10px}
-#metaTitanLevelCalculator .titan-level-row h3{margin:0 0 8px;color:var(--ah-gold);font:650 15px/1.3 system-ui,sans-serif;text-align:left}
-#metaTitanLevelCalculator .titan-apply{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--ah-text);font:500 13px/1.35 system-ui,sans-serif;cursor:pointer}
-#metaTitanLevelCalculator .titan-apply input{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:#e6c578;box-shadow:none}
-#metaTitanLevelCalculator .titan-row-cost{margin-top:7px;text-align:right;color:var(--ah-muted);font:500 12px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#metaTitanLevelCalculator .titan-row-cost b{color:var(--ah-text)}
-#metaTitanLevelCalculator input[readonly]{opacity:.75}
-#metaTitanLevelCalculator .titan-note{margin:8px 2px;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif;text-align:left}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 8px;padding:4px;background:#102131;border:1px solid #40576b;border-radius:10px}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-mode button{min-height:40px;margin:0;padding:7px 4px;box-shadow:none;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ah-muted);font:650 13px/1.2 system-ui,sans-serif}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-mode button.selected{background:#263f54;border-color:#536b81;color:var(--ah-text)}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-level-row+ .titan-level-row:not([hidden]){border-top:1px solid #40576b;margin-top:10px;padding-top:10px}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-level-row h3{margin:0 0 8px;color:var(--ah-gold);font:650 15px/1.3 system-ui,sans-serif;text-align:left}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-apply{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--ah-text);font:500 13px/1.35 system-ui,sans-serif;cursor:pointer}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-apply input{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:#e6c578;box-shadow:none}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-row-cost{margin-top:7px;text-align:right;color:var(--ah-muted);font:500 12px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-row-cost b{color:var(--ah-text)}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) input[readonly]{opacity:.75}
+:is(#metaTitanLevelCalculator,#metaTitanSkinCalculator,#metaTitanArtifactCalculator) .titan-note{margin:8px 2px;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif;text-align:left}
+
+:is(#metaTitanSkinCalculator,#metaTitanArtifactCalculator) [data-tc-cost] div{margin-top:3px}
