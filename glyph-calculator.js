@@ -37,7 +37,15 @@
  const buttons=[...page.querySelectorAll('[data-glyph-mode]')];
  const capInput=q('#glyph-cap'),capWrap=q('[data-glyph-cap-wrap]'),stones=q('[data-glyph-stones]'),spheres=q('[data-glyph-spheres]'),sphereWrap=q('[data-glyph-spheres-wrap]');
  const extra=q('[data-glyph-extra]'),extraStones=q('[data-glyph-extra-stones]'),error=q('[data-glyph-error]'),orderError=q('[data-glyph-order-error]'),capError=q('[data-glyph-cap-error]'),note=q('[data-glyph-note]'),prerequisite=q('[data-glyph-prerequisite]');
+ const applyAll=q('#glyph-apply-all'),applyWrap=q('[data-glyph-apply-wrap]');
  let mode='one',preferredCap=40;
+ function syncLevels(){
+  const linked=mode==='all'&&applyAll.checked;
+  for(const card of cards.slice(1)){
+   card.from.readOnly=linked;card.to.readOnly=linked;
+   if(linked){card.from.value=cards[0].from.value;card.to.value=cards[0].to.value;}
+  }
+ }
  const formatter=()=>new Intl.NumberFormat(document.documentElement.lang==='en'?'en-US':document.documentElement.lang==='uk'?'uk-UA':'ru-RU');
  const visibleCards=()=>mode==='one'?cards.slice(0,1):cards;
  function update(){
@@ -69,12 +77,29 @@
  }
  function setMode(next){
   mode=next;
+  applyWrap.hidden=mode!=='all';
+  syncLevels();
   for(const b of buttons){const selected=b.dataset.glyphMode===mode;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));}
   for(const [i,c] of cards.entries()){c.row.hidden=mode==='one'&&i!==0;c.heading.hidden=mode==='one';c.total.hidden=mode==='one';}
   update();
  }
  for(const button of buttons)button.addEventListener('click',()=>setMode(button.dataset.glyphMode));
- for(const card of cards){card.from.addEventListener('input',update);card.to.addEventListener('input',update);}
+ for(const card of cards){
+  for(const input of [card.from,card.to]){
+   input.placeholder='0';
+   let clearedZero=false;
+   input.addEventListener('focus',()=>{
+    clearedZero=!input.readOnly&&input.value==='0';
+    if(clearedZero)input.value='';
+   });
+   input.addEventListener('input',()=>{syncLevels();update();});
+   input.addEventListener('blur',()=>{
+    if(clearedZero&&input.value==='')input.value='0';
+    clearedZero=false;syncLevels();update();
+   });
+  }
+ }
+ applyAll.addEventListener('change',()=>{syncLevels();update();});
  capInput.addEventListener('change',()=>{preferredCap=Number(capInput.value);update();});
  document.getElementById('hubLang')?.addEventListener('change',()=>setTimeout(update,0));
  setMode('one');

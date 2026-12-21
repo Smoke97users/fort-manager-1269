@@ -348,3 +348,7 @@ body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-conten
 #metaGlyphCalculator .glyph-extra{display:grid;gap:2px;color:var(--ah-text);font-size:13px;font-variant-numeric:tabular-nums}
 #metaGlyphCalculator .glyph-error{margin:0;color:#eaa0a0;font-size:12px;line-height:1.35}
 #metaGlyphCalculator .glyph-note{margin:10px 0 0;color:var(--ah-muted);font:400 12px/1.45 system-ui,sans-serif;text-align:left}
+
+#metaGlyphCalculator .glyph-apply-all{display:flex;align-items:center;gap:8px;margin:9px 0 0;color:var(--ah-text);font:500 13px/1.35 system-ui,sans-serif;cursor:pointer}
+#metaGlyphCalculator .glyph-apply-all input{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:#e6c578;box-shadow:none}
+#metaGlyphCalculator .glyph-fields input[readonly]{opacity:.75}
