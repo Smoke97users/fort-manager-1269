@@ -448,3 +448,11 @@ body.hub-animate #home .menu #metaHomeButton .meta-marquee-text{width:max-conten
 #metaStrategy .meta-team h4{font-size:15px;line-height:1.3;margin:0 0 8px;color:var(--ah-text);font-weight:650}
 #metaStrategy .meta-team-heroes{display:flex;flex-wrap:wrap;gap:5px;margin:0}
 #metaStrategy .meta-team-heroes span{background:rgba(7,18,29,.28);border:1px solid rgba(123,154,180,.21);border-radius:6px;padding:4px 7px;color:var(--ah-text);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+
+#metaStrategy .meta-team-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+#metaStrategy .meta-team-title{min-width:0;flex:1}
+#metaStrategy .meta-team-heading h4{display:flex;gap:5px;margin:0;font-size:15px;align-items:baseline;line-height:1.35;overflow-wrap:anywhere}
+#metaStrategy .meta-team-place{color:var(--ah-muted);font-variant-numeric:tabular-nums;flex:none}
+#metaStrategy .meta-team-school{margin:2px 0 0;font-size:11px}
+#metaStrategy .meta-team-heading .meta-rank-score{flex:none;padding-top:1px}
+#metaStrategy .meta-group-note{margin:0 3px 1px}
