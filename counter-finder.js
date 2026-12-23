@@ -272,7 +272,7 @@ for(const [weight,source] of [[1,situational],[2,mechanic],[3,corroborated],[4,o
  for(const id of list.split(' '))if(heroes[id]&&id!==target){rules[target]??={};rules[target][id]=Math.max(rules[target][id]||0,weight);}
 }
 const translations={
-ru:{title:'Контрсоставы',enemy:'Состав противника',choose:'Выберите героев противника (от 1 до 5)',slot:'Герой',none:'Выбрать героя',exclude:'Исключить непрокачанных героев',excludePick:'Выбрать исключаемого героя',add:'Исключить',find:'Найти контрсоставы',reset:'Сбросить',back:'← Назад',note:'Подбор по механикам и отдельным контргероям. Не симуляция боя; мощь, прокачка и вероятность победы не рассчитываются.',empty:'Сначала выберите хотя бы одного противника.',noData:'Для выбранных героев пока нет известных контрпиков в базе.',missing:'Пока нет данных по:',noTeam:'Не удалось собрать сбалансированную пятёрку из доступных героев.',best:'Лучшие контрпики',teams:'Составы для проверки',coverage:'Покрытие',vs:'против',of:'из',official:'Официальные механики',community:'Данные сообщества',sources:'Основания подбора',heuristic:'Оценка по контрпикам, не процент побед.',against:'Контрит по данным базы:',remove:'Убрать из исключений',open:'Контрсоставы',recommend:'Рекомендуемый состав',noExclude:'Нет исключений',unknown:'Не учитываются в подборе:',sourceOfficial:'Официальная справка Hero Wars: Alliance',sourceCommunity:'Публичный справочник контргероев (мобильная версия)'},
+ru:{title:'Контрсоставы',enemy:'Состав противника',choose:'Выберите героев противника (от 1 до 5)',slot:'Герой',none:'Выбрать героя',exclude:'Исключить непрокачанных героев',excludePick:'Выбрать исключаемого героя',add:'Исключить',find:'Найти контрсоставы',reset:'Сбросить',back:'← Назад',note:'История боёв показывает наблюдавшиеся результаты; теоретический подбор не симулирует бой.',empty:'Сначала выберите хотя бы одного противника.',noData:'Для выбранных героев пока нет известных контрпиков в базе.',missing:'Пока нет данных по:',noTeam:'Не удалось собрать сбалансированную пятёрку из доступных героев.',best:'Лучшие контрпики',teams:'Составы для проверки',coverage:'Покрытие',vs:'против',of:'из',official:'Официальные механики',community:'Данные сообщества',sources:'Основания подбора',heuristic:'Оценка по контрпикам, не процент побед.',against:'Контрит по данным базы:',remove:'Убрать из исключений',open:'Контрсоставы',recommend:'Рекомендуемый состав',noExclude:'Нет исключений',unknown:'Не учитываются в подборе:',sourceOfficial:'Официальная справка Hero Wars: Alliance',sourceCommunity:'Публичный справочник контргероев (мобильная версия)'},
 en:{title:'Counter teams',enemy:'Enemy team',choose:'Choose 1–5 enemy heroes',slot:'Hero',none:'Choose a hero',exclude:'Exclude unavailable heroes',excludePick:'Choose a hero to exclude',add:'Exclude',find:'Find counter teams',reset:'Reset',back:'← Back',note:'Based on documented hero interactions and individual counters. Not a battle simulation; power, upgrades and win chance are not calculated.',empty:'Choose at least one enemy first.',noData:'No known counter picks for these heroes yet.',missing:'No data yet for:',noTeam:'Could not build a balanced five-hero team from available heroes.',best:'Top counter picks',teams:'Teams to try',coverage:'Coverage',vs:'against',of:'of',official:'Official mechanics',community:'Community data',sources:'Selection evidence',heuristic:'Counter coverage, not a win rate.',against:'Counters in the database:',remove:'Remove exclusion',open:'Counter teams',recommend:'Suggested team',noExclude:'No exclusions',unknown:'Not covered:',sourceOfficial:'Official Hero Wars: Alliance guide',sourceCommunity:'Public mobile counter guide'},
 uk:{title:'Контрсклади',enemy:'Склад противника',choose:'Виберіть від 1 до 5 героїв противника',slot:'Герой',none:'Вибрати героя',exclude:'Виключити непрокачаних героїв',excludePick:'Вибрати героя для виключення',add:'Виключити',find:'Знайти контрсклади',reset:'Скинути',back:'← Назад',note:'Підбір за механіками та окремими контргероями. Це не симуляція бою; сила, прокачування й імовірність перемоги не розраховуються.',empty:'Спочатку виберіть хоча б одного противника.',noData:'Для цих героїв поки немає відомих контрпіків.',missing:'Поки немає даних про:',noTeam:'Не вдалося зібрати збалансовану п’ятірку з доступних героїв.',best:'Найкращі контрпіки',teams:'Склади для перевірки',coverage:'Покриття',vs:'проти',of:'з',official:'Офіційні механіки',community:'Дані спільноти',sources:'Підстави підбору',heuristic:'Оцінка за контрпіками, не відсоток перемог.',against:'Контрпік за даними бази:',remove:'Прибрати виключення',open:'Контрсклади',recommend:'Рекомендований склад',noExclude:'Немає виключень',unknown:'Не враховано:',sourceOfficial:'Офіційний довідник Hero Wars: Alliance',sourceCommunity:'Публічний довідник контргероїв (мобільна версія)'}
 };
@@ -345,7 +345,7 @@ function closePicker(){picker.hidden=true;activeSlot=-1;searchInput.blur();rende
 function runFind(){
  if(!owner())return;
  const enemies=selected();invalidate();if(!enemies.length){status.textContent=tr('empty');return;}
- result=calculate(enemies,excluded);renderResults();
+ result=calculate(enemies,excluded);renderResults();findHistory(enemies);
 }
 function pickHero(id){
  if(!owner()||!Object.hasOwn(heroes,id)||chosen.includes(id))return;
@@ -369,7 +369,7 @@ function updateExcluded(){
   b.addEventListener('click',()=>{if(!owner())return;excluded.delete(id);refreshSelects();updateExcluded();invalidate();});excludeBox.append(b);
  }
 }
-function invalidate(){result=null;status.textContent='';resultBox.replaceChildren();}
+function invalidate(){historyTicket++;historyMatches=null;historyError=false;result=null;status.textContent='';resultBox.replaceChildren();}
 function scoreHero(id,enemies){
  const hits=enemies.map(e=>{
   let w=rules[e]?.[id]||0;
@@ -499,10 +499,11 @@ function renderResults(){
  if(!owner()||!page)return;
  resultBox.replaceChildren();if(!result)return;
  const data=result;
- if(!data.picks.length){status.textContent=tr('noData');return;}
- if(!data.teams.length){status.textContent=tr('noTeam');return;}
+ drawHistory();
+ if(!data.picks.length){status.textContent=historyMatches?.length?'':tr('noData');return;}
+ if(!data.teams.length){status.textContent=historyMatches?.length?'':tr('noTeam');return;}
  status.textContent='';
- const card=section('teamResults');
+ const card=el('section','info-card cf-card');card.append(el('h3','',ht('theory')));
  for(const [i,t] of data.teams.entries()){
   const wrap=el('div','cf-result-row');const header=el('div','cf-result-head');
   header.append(el('strong','',i===0?tr('recommend'):tr('variant')+' '+(i+1)));wrap.append(header);
@@ -520,9 +521,97 @@ function renderResults(){
  }
  resultBox.append(card);
 }
+
+const historyText={
+ ru:{import:'История боёв',file:'Загрузить HTML или JSON',loading:'Загрузка…',ready:'Боёв в базе: ',added:'Добавлено: ',dup:'Повторных записей: ',bad:'Не удалось загрузить файл. Выберите полный отчёт PIUPIU (до 1000 боёв).',match:'Проверено в реальных боях',theory:'Теоретические варианты',wins:'Побед',losses:'Поражений',sample:'Мощность в одном из выигранных боёв',none:'Точных совпадений с этой защитой пока нет.',failed:'История боёв недоступна.',limited:'Малая выборка; не гарантия победы.'},
+ en:{import:'Battle history',file:'Import HTML or JSON',loading:'Loading…',ready:'Battles in database: ',added:'Added: ',dup:'Duplicate records: ',bad:'Import failed. Choose a full PIUPIU report (up to 1000 battles).',match:'Observed in real battles',theory:'Theory-based options',wins:'Wins',losses:'Losses',sample:'Power in one winning battle',none:'No exact match for this defense yet.',failed:'Battle history unavailable.',limited:'Small sample; not a guarantee of victory.'},
+ uk:{import:'Історія боїв',file:'Завантажити HTML або JSON',loading:'Завантаження…',ready:'Боїв у базі: ',added:'Додано: ',dup:'Повторних записів: ',bad:'Не вдалося завантажити файл. Виберіть повний звіт PIUPIU (до 1000 боїв).',match:'Перевірено в реальних боях',theory:'Теоретичні варіанти',wins:'Перемог',losses:'Поразок',sample:'Потужність в одному з виграних боїв',none:'Точних збігів із цим захистом ще немає.',failed:'Історія боїв недоступна.',limited:'Мала вибірка; не гарантія перемоги.'}
+};
+const ht=k=>historyText[lang()][k];
+let historyTicket=0,historyMatches=null,historyError=false,historyCount=null,hTitle,hButton,hStatus,hInput,importing=false;
+async function historyApi(action,extra={}){
+ if(!owner()||!tg?.initData)throw Error('Forbidden');
+ const r=await fetch(endpoint.replace(/fort-manager$/,'alliance-counter-history'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,action,...extra})});
+ const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'Failed');return d;
+}
+function importedHero(title,n){
+ const raw=String(n||title.split(' · ')[0].replace(/\(relic\d+\)$/i,'')).trim();
+ const key=normalize(raw);
+ if(['муши','mushy'].includes(key))return 'mushy';
+ if(['электра','електра','electra'].includes(key))return 'electra';
+ const m=ids.filter(id=>searchKeys[id].includes(key));
+ if(m.length!==1)throw Error('Unknown hero: '+raw);return m[0];
+}
+function importedTeam(list,power){
+ return {ids:list.map(x=>importedHero(x.details_display,x.name_ru)),details:list.map(x=>String(x.details_display||'')),power:power||null};
+}
+function parseImported(raw,isHtml){
+ let out;
+ if(isHtml){
+  // Template content is inert; never attach imported markup to the live document.
+  const template=document.createElement('template');template.innerHTML=raw;
+  const root=template.content, cards=[...root.querySelectorAll('.card')];
+  const expected=root.querySelector('#summary')?.textContent?.match(/\d+/);
+  if(expected&&Number(expected[0])!==cards.length)throw Error('Incomplete file');
+  out=cards.map(c=>{
+    const meta=c.querySelector('.meta')?.textContent?.trim()||'';
+    const pill=c.querySelector('.pill');
+    if(!pill||!['win','loss'].some(k=>pill.classList.contains(k)))throw Error('Invalid result');
+    if(!/Война гильдий|Guild War|Війна гільдій/i.test(meta))throw Error('Unsupported battle mode');
+    const side=z=>importedTeam([...c.querySelectorAll('.icons.'+z+' .unit.hero')].map(e=>({details_display:e.title})),c.querySelector('.who.'+z+' .power')?.textContent?.trim());
+    return {date:meta.slice(0,10),won:pill.classList.contains('win'),attack:side('att'),defense:side('def')};
+  });
+ }else{
+  const data=JSON.parse(raw);
+  if(data.game!=='Hero Wars: Alliance'||!Array.isArray(data.battles))throw Error('Invalid file');
+  out=data.battles.map(b=>{if(b.mode!=='guild_war')throw Error('Unsupported battle mode');return {date:b.date,won:b.attacker_won,attack:importedTeam(b.attack.heroes,b.attack.power_display),defense:importedTeam(b.defense.heroes,b.defense.power_display)};});
+ }
+ if(out.length<1||out.length>1000)throw Error('Invalid size');return out;
+}
+async function loadHistoryStats(){
+ if(!owner()||!hStatus)return;
+ try{const d=await historyApi('stats');if(owner()&&hStatus){historyCount=d.count;if(!importing)hStatus.textContent=ht('ready')+historyCount;}}catch{if(owner()&&hStatus&&!importing)hStatus.textContent=ht('failed');}
+}
+async function historyImport(){
+ if(!owner()||importing||!hInput.files?.length)return;
+ const f=hInput.files[0];hInput.value='';
+ importing=true;hButton.disabled=true;hStatus.textContent=ht('loading');
+ try{if(f.size>20*1024*1024)throw Error('Too large');
+ const rows=parseImported(await f.text(),/\.html?$/i.test(f.name));
+ if(!owner())return;
+ const d=await historyApi('import',{rows});if(!owner())return;
+ const stat=await historyApi('stats');historyCount=stat.count;
+ hStatus.textContent=ht('added')+d.added+' · '+ht('dup')+d.duplicates+' · '+ht('ready')+historyCount;
+ if(selected().length===5)runFind();
+ }catch(e){if(owner()&&hStatus)hStatus.textContent=ht('bad');}
+ finally{importing=false;if(hButton)hButton.disabled=false;}
+}
+async function findHistory(enemies){
+ if(enemies.length!==5)return;
+ const ticket=++historyTicket;
+ try{const d=await historyApi('match',{enemies,excluded:[...excluded]});if(owner()&&ticket===historyTicket&&result){historyMatches=d.matches;renderResults();}}
+ catch{if(owner()&&ticket===historyTicket&&result){historyError=true;renderResults();}}
+}
+function drawHistory(){
+ if(!historyMatches?.length){
+ if(historyMatches||historyError)resultBox.append(el('p','hint',ht(historyError?'failed':'none')));
+ return;
+ }
+ const card=el('section','info-card cf-card');card.append(el('h3','',ht('match')));
+ for(const g of historyMatches){
+  const wrap=el('div','cf-result-row'),grid=el('div','cf-team-grid');
+  for(const id of g.team)grid.append(el('span','cf-team-member',name(id)));
+  wrap.append(grid,el('small','hint',ht('wins')+': '+g.wins+' · '+ht('losses')+': '+g.losses));
+  if(g.example?.every(Boolean))wrap.append(el('small','hint cf-team-hint',ht('sample')+': '+g.example.join(' / ')));
+  if(g.wins+g.losses<5)wrap.append(el('small','hint cf-team-hint',ht('limited')));
+  card.append(wrap);
+ }
+ resultBox.append(card);
+}
+
 function localize(){
  if(!page)return;
- button.textContent=tr('open');
+ button.textContent=tr('open');if(hTitle){hTitle.textContent=ht('import');hButton.textContent=ht('file');if(historyCount!==null&&!importing)hStatus.textContent=ht('ready')+historyCount;}
  for(const e of page.querySelectorAll('[data-cf-text]'))e.textContent=tr(e.dataset.cfText);
  searchInput.placeholder=tr('search');searchInput.setAttribute('aria-label',tr('search'));
  const currentRole=roleSelect.value;roleSelect.replaceChildren(new Option(tr('allRoles'),''));
@@ -533,7 +622,7 @@ function localize(){
 function mount(){
  if(page||!owner())return;
  const menu=document.querySelector('#meta .meta-tools');const home=document.getElementById('meta');if(!menu||!home)return;
- button=btn('open',()=>{if(owner())showPage(pageId);},'full-button meta-tool');button.id=buttonId;button.dataset.art='stats';button.setAttribute('data-no-translate','');menu.append(button);
+ button=btn('open',()=>{if(owner()){showPage(pageId);loadHistoryStats();}},'full-button meta-tool');button.id=buttonId;button.dataset.art='stats';button.setAttribute('data-no-translate','');menu.append(button);
  page=el('section','page');page.id=pageId;page.setAttribute('data-no-translate','');
  const style=el('style');style.textContent='#metaCounters .cf-card{margin:0 0 12px;padding:13px;overflow:hidden}#metaCounters h3{margin:0 0 12px;color:#e3c682}#metaCounters .cf-slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#metaCounters .cf-slot-grid label{min-width:0;margin:0}#metaCounters .cf-slot-grid label:last-child{grid-column:1/-1}#metaCounters select{width:100%;min-width:0;text-overflow:ellipsis;margin:5px 0 0}#metaCounters .cf-exclude-row{display:flex;gap:8px;align-items:end}#metaCounters .cf-exclude-row select{flex:1;min-width:0}#metaCounters .cf-exclude-row button{width:auto;margin:0;min-height:44px;padding:8px 12px}#metaCounters .cf-excludes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#metaCounters .cf-chip{border:1px solid #536a7d;border-radius:10px;padding:6px 10px;background:#112230;color:#dce7ed;font:inherit;width:auto}#metaCounters .cf-result-row{padding:10px 0;border-top:1px solid #405669}#metaCounters .cf-result-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}#metaCounters .cf-coverage{color:#e3c682;white-space:nowrap;font-weight:600}#metaCounters .cf-heroes{margin:8px 0;display:flex;flex-wrap:wrap;gap:5px}#metaCounters .cf-status:empty{display:none}#metaCounters .cf-actions{display:grid;grid-template-columns:1fr;gap:3px}#metaCounters .cf-actions button{margin:0}#metaCounters .cf-source a{display:block;color:#a8c9e6;margin:8px 0}';
  style.textContent+='#metaCounters .cf-slot-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#metaCounters .cf-slot{margin:0;min-width:0;min-height:60px;padding:5px 2px;border:1px dashed #536a7d;border-radius:9px;background:#112230;color:#b9c9d6;font:inherit;font-size:13px;overflow-wrap:anywhere;line-height:1.15}#metaCounters .cf-slot:not(.cf-filled){font-size:24px}#metaCounters .cf-filled{border-style:solid;color:#e3c682}#metaCounters .cf-active{border-color:#e3c682}#metaCounters .cf-picker[hidden]{display:none!important}#metaCounters .cf-picker{margin-top:12px;border-top:1px solid #405669;padding-top:10px}#metaCounters .cf-search{display:block;width:100%;margin:0;box-sizing:border-box;font-size:16px;min-height:44px;padding:10px;background:#112230;border:1px solid #536a7d;border-radius:9px;color:#dce7ed}#metaCounters .cf-picker-tools{display:flex;align-items:center;gap:8px;margin:6px 0}#metaCounters .cf-picker-tools select{flex:1;margin:0}#metaCounters .cf-picker-tools button{width:auto;margin:0;padding:8px 10px;min-height:40px}#metaCounters .cf-picker-list{max-height:250px;overflow-y:auto;overscroll-behavior:contain;padding:2px 1px 5px}#metaCounters .cf-group-label{font-size:12px;color:#a8c0d0;margin:9px 0 5px}#metaCounters .cf-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#metaCounters .cf-hero-option{min-height:42px;width:100%;margin:0;padding:6px 5px;background:#112230;color:#dce7ed;border:1px solid #536a7d;border-radius:8px;font:inherit;font-size:14px;overflow-wrap:anywhere;line-height:1.2}#metaCounters .cf-hero-option:active{border-color:#e3c682}';
@@ -553,11 +642,11 @@ function mount(){
  const actions=el('div','cf-actions');actions.append(btn('find',runFind),btn('reset',()=>{if(!owner())return;chosen.fill('');excluded.clear();searchInput.value='';roleSelect.value='';closePicker();refreshSelects();updateExcluded();invalidate();}));
  page.append(actions);
  status=el('p','hint cf-status');status.setAttribute('role','status');resultBox=el('div');resultBox.setAttribute('aria-live','polite');page.append(status,resultBox,label('p','hint','note'));
- page.append(btn('back',()=>showPage('meta')));home.after(page);localize();
+ const hc=el('section','info-card cf-card');hTitle=el('h3','',ht('import'));hInput=el('input');hInput.type='file';hInput.accept='.html,.htm,.json';hInput.hidden=true;hInput.addEventListener('change',historyImport);hButton=el('button','full-button',ht('file'));hButton.type='button';hButton.addEventListener('click',()=>{if(owner())hInput.click();});hStatus=el('p','hint');hc.append(hTitle,hInput,hButton,hStatus);page.append(hc);page.append(btn('back',()=>showPage('meta')));home.after(page);localize();
 }
 function sync(){
  if(owner()){mount();return;}
- if(page){if(activePage()===pageId)showPage('meta');page.remove();button?.remove();page=null;button=null;slots=[];chosen=Array(5).fill('');recent=[];activeSlot=-1;excluded.clear();result=null;}
+ if(page){if(activePage()===pageId)showPage('meta');page.remove();button?.remove();page=null;button=null;slots=[];chosen=Array(5).fill('');recent=[];activeSlot=-1;excluded.clear();result=null;historyTicket++;historyMatches=null;historyError=false;historyCount=null;}
 }
 hubParents[pageId]='meta';
 const oldRender=render;render=function(...args){const out=oldRender.apply(this,args);try{sync();}catch(e){console.warn('Counter preview:',e);}return out;};
