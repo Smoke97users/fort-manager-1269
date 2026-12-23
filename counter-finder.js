@@ -18,7 +18,6 @@ const official={
 const community={
  aidan:'morrigan celeste phobos',alvanor:'iris phobos',amira:'cornelius phobos xesha',andvari:'heidi satori',arachne:'sebastian nebula',artemis:'helios ziri',aurora:'rufus corvus',byrna:'cornelius lian satori',cascade:'corvus iris',cleaver:'andvari dorian',corvus:'karkh qingmao',dante:'heidi phobos',daredevil:'helios corvus',dorian:'jorgen',electra:'iris julius',fafnir:'heidi oya',folio:'satori yasmine',guus:'celeste jorgen',heidi:'phobos lian',iris:'rufus phobos julius',isaac:'heidi soleil',jhu:'celeste martha',judge:'sebastian heidi',julius:'heidi oya jorgen',kayla:'morrigan corvus',kendle:'phobos jorgen',krista:'rufus andvari',leonel:'corvus phobos lian',lian:'nebula sebastian',martha:'celeste kayla',morrigan:'cornelius phobos',nebula:'heidi dante',octavia:'satori tempus',orion:'isaac cornelius',oya:'corvus iris',peech:'satori sebastian',phobos:'rufus jorgen',polaris:'satori soleil',rufus:'morrigan',satori:'rufus phobos',sebastian:'jorgen helios',soleil:'celeste iris',somna:'iris soleil',tempus:'iris cornelius',tristan:'satori jorgen',turtles:'heidi helios',xesha:'rufus phobos',yasmine:'corvus'
 };
-const synergy=['krista lars','karkh faceless','ishmael sebastian','cleaver peppy','kayla aidan'].map(x=>x.split(' '));
 const heroes=Object.fromEntries(rows.map(row=>{const [id,ru,en,uk,role]=row.split('|');return [id,{id,ru,en,uk,role}];}));
 // Picker classes are independent of the existing counter-scoring roles.
 const pickerRoles={
@@ -46,7 +45,6 @@ for(const [weight,source] of [[1,community],[2,official]])for(const [target,list
  if(!heroes[target])continue;
  for(const id of list.split(' '))if(heroes[id]){rules[target]??={};rules[target][id]=Math.max(rules[target][id]||0,weight);}
 }
-const baseline={T:['corvus','julius','aurora','astaroth','rufus','leonel','cleaver'],D:['iris','heidi','satori','dante','byrna','yasmine','folio','kayla','xesha'],S:['nebula','jorgen','sebastian','polaris','phobos','morrigan','andvari','isaac','faceless','fafnir'],H:['aidan','celeste','dorian','martha','guus','thea']};
 const translations={
 ru:{title:'Контрсоставы',enemy:'Состав противника',choose:'Выберите героев противника (от 1 до 5)',slot:'Герой',none:'Выбрать героя',exclude:'Исключить непрокачанных героев',excludePick:'Выбрать исключаемого героя',add:'Исключить',find:'Найти контрсоставы',reset:'Сбросить',back:'← Назад',note:'Подбор по механикам и отдельным контргероям. Не симуляция боя; мощь, прокачка и вероятность победы не рассчитываются.',empty:'Сначала выберите хотя бы одного противника.',noData:'Для выбранных героев пока нет известных контрпиков в базе.',missing:'Пока нет данных по:',noTeam:'Не удалось собрать сбалансированную пятёрку из доступных героев.',best:'Лучшие контрпики',teams:'Составы для проверки',coverage:'Покрытие',vs:'против',of:'из',official:'Официальные механики',community:'Данные сообщества',sources:'Основания подбора',heuristic:'Оценка по контрпикам, не процент побед.',against:'Контрит по данным базы:',remove:'Убрать из исключений',open:'Контрсоставы',recommend:'Рекомендуемый состав',noExclude:'Нет исключений',unknown:'Не учитываются в подборе:',sourceOfficial:'Официальная справка Hero Wars: Alliance',sourceCommunity:'Публичный справочник контргероев (мобильная версия)'},
 en:{title:'Counter teams',enemy:'Enemy team',choose:'Choose 1–5 enemy heroes',slot:'Hero',none:'Choose a hero',exclude:'Exclude unavailable heroes',excludePick:'Choose a hero to exclude',add:'Exclude',find:'Find counter teams',reset:'Reset',back:'← Back',note:'Based on documented hero interactions and individual counters. Not a battle simulation; power, upgrades and win chance are not calculated.',empty:'Choose at least one enemy first.',noData:'No known counter picks for these heroes yet.',missing:'No data yet for:',noTeam:'Could not build a balanced five-hero team from available heroes.',best:'Top counter picks',teams:'Teams to try',coverage:'Coverage',vs:'against',of:'of',official:'Official mechanics',community:'Community data',sources:'Selection evidence',heuristic:'Counter coverage, not a win rate.',against:'Counters in the database:',remove:'Remove exclusion',open:'Counter teams',recommend:'Suggested team',noExclude:'No exclusions',unknown:'Not covered:',sourceOfficial:'Official Hero Wars: Alliance guide',sourceCommunity:'Public mobile counter guide'},
@@ -55,6 +53,9 @@ uk:{title:'Контрсклади',enemy:'Склад противника',choos
 Object.assign(translations.ru,{search:'Поиск героя',allRoles:'Все роли',tank:'Танки',warrior:'Воины',marksman:'Стрелки',mage:'Маги',control:'Контроль',support:'Поддержка',healer:'Целители',recent:'Недавно выбраны',popular:'Топ героев Арены',allHeroes:'Все герои',noMatches:'Герои не найдены',removeEnemy:'Убрать героя',closePicker:'Закрыть',role:'Роль'});
 Object.assign(translations.en,{search:'Search heroes',allRoles:'All roles',tank:'Tanks',warrior:'Warriors',marksman:'Marksmen',mage:'Mages',control:'Control',support:'Support',healer:'Healers',recent:'Recently selected',popular:'Top Arena heroes',allHeroes:'All heroes',noMatches:'No heroes found',removeEnemy:'Remove hero',closePicker:'Close',role:'Role'});
 Object.assign(translations.uk,{search:'Пошук героя',allRoles:'Усі ролі',tank:'Танки',warrior:'Воїни',marksman:'Стрільці',mage:'Маги',control:'Контроль',support:'Підтримка',healer:'Цілителі',recent:'Нещодавно вибрані',popular:'Топ героїв Арени',allHeroes:'Усі герої',noMatches:'Героїв не знайдено',removeEnemy:'Прибрати героя',closePicker:'Закрити',role:'Роль'});
+Object.assign(translations.ru,{title:'Контрпики',open:'Контрпики',find:'Найти контрпики',best:'Контрпики',communityLegend:'* Рекомендации сообщества'});
+Object.assign(translations.en,{title:'Counter picks',open:'Counter picks',find:'Find counter picks',best:'Counter picks',communityLegend:'* Community recommendations'});
+Object.assign(translations.uk,{title:'Контрпіки',open:'Контрпіки',find:'Знайти контрпіки',best:'Контрпіки',communityLegend:'* Рекомендації спільноти'});
 const lang=()=>['ru','en','uk'].includes(document.documentElement.lang)?document.documentElement.lang:'ru';
 const tr=k=>translations[lang()][k]||translations.ru[k]||k;
 const name=id=>heroes[id]?.[lang()]||id;
@@ -147,34 +148,7 @@ function calculate(enemies,excludedSet){
  const byHero=(a,b)=>hStats[b].count-hStats[a].count||hStats[b].official-hStats[a].official||a.localeCompare(b);
  const picks=available.filter(id=>hStats[id].count).sort(byHero);
  const missing=enemies.filter(e=>!picks.some(id=>rules[e]?.[id]));
- if(!picks.length)return {enemies,picks,missing,teams:[],hStats};
- const pool=(role,cap)=>[...new Set([...picks.filter(id=>heroes[id].role===role),...(baseline[role]||[]).filter(id=>available.includes(id)),...available.filter(id=>heroes[id].role===role)])].slice(0,cap);
- const tanks=pool('T',7),damage=pool('D',9),support=pool('S',9),heals=pool('H',7);
- const flex=[...new Set([...picks.filter(id=>heroes[id].role!=='T'),...damage,...support,...heals])].slice(0,16);
- const all=[],seen=new Set();
- const evaluate=team=>{
-  const hits=enemies.map(e=>({e,w:Math.max(...team.map(id=>rules[e]?.[id]||0))})).filter(x=>x.w);
-  if(!hits.length)return null;
-  let pairs=0;for(const p of synergy)if(p.every(id=>team.includes(id)))pairs++;
-  const known=hits.filter(x=>x.w===2).length;
-  const interactions=team.reduce((sum,id)=>sum+hStats[id].count,0);
-  return {team,hits,score:hits.length*100+known*12+pairs*5+Math.min(interactions,8)};
- };
- for(const t of tanks)for(const d of damage)for(const h of heals)for(const s of support)for(const f of flex){
-  if(f===d||f===h||f===s)continue;
-  const team=[t,d,h,s,f];const key=team.slice().sort().join(',');if(seen.has(key))continue;seen.add(key);
-  const x=evaluate(team);if(x)all.push(x);
- }
- all.sort((a,b)=>b.score-a.score);
- const teams=[];for(const x of all){
-  if(teams.length===4)break;
-  if(teams.every(y=>x.team.filter(id=>y.team.includes(id)).length<=3))teams.push(x);
- }
- if(!teams.length&&all.length)teams.push(all[0]);
- return {enemies,picks,missing,teams,hStats};
-}
-function heroChips(list){
- const div=el('div','meta-team-heroes cf-heroes');for(const id of list)div.append(el('span','',name(id)));return div;
+ return {enemies,picks,missing,hStats};
 }
 function section(key){const box=el('section','info-card cf-card');box.append(label('h3','',key));return box;}
 function renderResults(){
@@ -185,21 +159,14 @@ function renderResults(){
  status.textContent='';
  if(data.missing.length){const p=el('p','hint',tr('missing')+' '+data.missing.map(name).join(', '));resultBox.append(p);}
  const counterCard=section('best');
- for(const id of data.picks.slice(0,10)){
+ for(const id of data.picks){
   const item=el('div','cf-result-row');const stat=data.hStats[id];
   const head=el('div','cf-result-head');head.append(el('strong','',name(id)),el('small','cf-coverage',stat.count+' / '+data.enemies.length));item.append(head);
-  item.append(el('small','hint',stat.hits.map(x=>name(x.e)+' ('+tr(x.w===2?'official':'community')+')').join(' · ')));
+  item.append(el('small','hint',tr('vs')+': '+stat.hits.map(x=>name(x.e)+(x.w===1?'*':'')).join(', ')));
   counterCard.append(item);
  }
+ if(data.picks.some(id=>data.hStats[id].hits.some(x=>x.w===1)))counterCard.append(label('small','hint','communityLegend'));
  resultBox.append(counterCard);
- const teamCard=section('teams');teamCard.append(label('p','hint','heuristic'));
- if(!data.teams.length)teamCard.append(label('p','hint','noTeam'));
- for(const [i,t] of data.teams.entries()){
-  const wrap=el('div','cf-result-row');const header=el('div','cf-result-head');
-  header.append(el('strong','',tr('recommend')+' '+(i+1)),el('small','cf-coverage',tr('coverage')+' '+t.hits.length+'/'+data.enemies.length));
-  wrap.append(header,heroChips(t.team),el('small','hint',tr('against')+' '+t.hits.map(x=>name(x.e)).join(', ')));teamCard.append(wrap);
- }
- resultBox.append(teamCard);
 }
 function localize(){
  if(!page)return;
