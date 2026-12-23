@@ -285,9 +285,9 @@ Object.assign(translations.uk,{title:'Контрпіки',open:'Контрпік
 Object.assign(translations.ru,{conditionalShort:'сит.',relic30:'реликвия 30',beforeRelic10:'до реликвии 10',note:'Подбор по механикам и рекомендациям. Ситуативные контрпики зависят от состава, позиции, прокачки и реликвий. Число совпадений — не вероятность победы.'});
 Object.assign(translations.en,{conditionalShort:'situational',relic30:'relic 30',beforeRelic10:'before relic 10',note:'Mechanics-based recommendations. Situational picks depend on lineup, position, upgrades and relics. Match count is not a win probability.'});
 Object.assign(translations.uk,{conditionalShort:'сит.',relic30:'реліквія 30',beforeRelic10:'до реліквії 10',note:'Підбір за механіками та рекомендаціями. Ситуативні контрпіки залежать від складу, позиції, прокачування й реліквій. Кількість збігів — не ймовірність перемоги.'});
-Object.assign(translations.ru,{teamResults:'Контрсоставы',recommend:'Рекомендуемый состав',variant:'Вариант',teamMatch:'Покрытие по базе:',conditionalTargets:'Ситуативно против',note:'Подбор пятёрок по контрпикам, ролям и связкам героев. Не симуляция боя; прокачка, реликвии и состав меняют результат. Покрытие — не шанс победы.'});
-Object.assign(translations.en,{teamResults:'Counter teams',recommend:'Suggested team',variant:'Option',teamMatch:'Database coverage:',conditionalTargets:'Situational against',note:'Five-hero suggestions based on counters, roles and synergies. Not a battle simulation; upgrades, relics and lineup affect results. Coverage is not a win probability.'});
-Object.assign(translations.uk,{teamResults:'Контрсклади',recommend:'Рекомендований склад',variant:'Варіант',teamMatch:'Покриття за базою:',conditionalTargets:'Ситуативно проти',note:'Підбір п’ятірок за контрпіками, ролями та зв’язками героїв. Це не симуляція бою; прокачування, реліквії та склад змінюють результат. Покриття — не ймовірність перемоги.'});
+Object.assign(translations.ru,{teamResults:'Контрсоставы',recommend:'Рекомендуемый состав',variant:'Вариант',teamMatch:'Контрит',teamHeroes:'героев',conditionalTargets:'Ситуативно против',note:'Подбор пятёрок по контрпикам, ролям и связкам героев. Не симуляция боя; прокачка, реликвии и состав меняют результат. Количество контрпиков — не шанс победы.'});
+Object.assign(translations.en,{teamResults:'Counter teams',recommend:'Suggested team',variant:'Option',teamMatch:'Counters',teamHeroes:'heroes',conditionalTargets:'Situational against',note:'Five-hero suggestions based on counters, roles and synergies. Not a battle simulation; upgrades, relics and lineup affect results. Counter match count is not a win probability.'});
+Object.assign(translations.uk,{teamResults:'Контрсклади',recommend:'Рекомендований склад',variant:'Варіант',teamMatch:'Контрить',teamHeroes:'героїв',conditionalTargets:'Ситуативно проти',note:'Підбір п’ятірок за контрпіками, ролями та зв’язками героїв. Це не симуляція бою; прокачування, реліквії та склад змінюють результат. Кількість контрпіків — не ймовірність перемоги.'});
 const lang=()=>['ru','en','uk'].includes(document.documentElement.lang)?document.documentElement.lang:'ru';
 const tr=k=>translations[lang()][k]||translations.ru[k]||k;
 const name=id=>heroes[id]?.[lang()]||id;
@@ -512,7 +512,7 @@ function renderResults(){
   for(const id of display)list.append(el('span','cf-team-member',name(id)));
   wrap.append(list);
   const covered=[...t.targets,...t.conditional];
-  wrap.append(el('small','hint',tr('teamMatch')+' '+covered.length+'/'+data.enemies.length));
+  wrap.append(el('small','hint',tr('teamMatch')+' '+covered.length+' '+tr('of')+' '+data.enemies.length+' '+tr('teamHeroes')));
   if(t.conditional.length)wrap.append(el('small','hint cf-team-hint',tr('conditionalTargets')+': '+t.conditional.map(name).join(', ')));
   const missing=data.enemies.filter(id=>!covered.includes(id));
   if(missing.length)wrap.append(el('small','hint cf-team-hint',tr('missing')+' '+missing.map(name).join(', ')));
