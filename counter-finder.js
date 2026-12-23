@@ -162,10 +162,9 @@ function renderResults(){
  for(const id of data.picks){
   const item=el('div','cf-result-row');const stat=data.hStats[id];
   const head=el('div','cf-result-head');head.append(el('strong','',name(id)),el('small','cf-coverage',stat.count+' / '+data.enemies.length));item.append(head);
-  item.append(el('small','hint',tr('vs')+': '+stat.hits.map(x=>name(x.e)+(x.w===1?'*':'')).join(', ')));
+  item.append(el('small','hint',tr('vs')+': '+stat.hits.map(x=>name(x.e)).join(', ')));
   counterCard.append(item);
  }
- if(data.picks.some(id=>data.hStats[id].hits.some(x=>x.w===1)))counterCard.append(label('small','hint','communityLegend'));
  resultBox.append(counterCard);
 }
 function localize(){
@@ -200,11 +199,7 @@ function mount(){
  const actions=el('div','cf-actions');actions.append(btn('find',runFind),btn('reset',()=>{if(!owner())return;chosen.fill('');excluded.clear();searchInput.value='';roleSelect.value='';closePicker();refreshSelects();updateExcluded();invalidate();}));
  page.append(actions);
  status=el('p','hint cf-status');status.setAttribute('role','status');resultBox=el('div');resultBox.setAttribute('aria-live','polite');page.append(status,resultBox,label('p','hint','note'));
- const source=el('details','info-card cf-card cf-source');source.append(label('summary','','sources'));
- for(const [key,url] of [['sourceOfficial','https://support-hwa.nexters.com/hc/en-us/articles/17672642541074-Hero-Combinations'],['sourceCommunity','https://omg.rocks/herowars-mobile-best-hero-counters']]){
-  const a=label('a','',key);a.href=url;a.target='_blank';a.rel='noopener noreferrer';source.append(a);
- }
- page.append(source,btn('back',()=>showPage('meta')));home.after(page);localize();
+ page.append(btn('back',()=>showPage('meta')));home.after(page);localize();
 }
 function sync(){
  if(owner()){mount();return;}
