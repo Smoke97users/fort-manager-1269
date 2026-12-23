@@ -11,12 +11,238 @@ const rows=[
 'amira|Амира|Amira|Аміра|D','artemis|Артемис|Artemis|Артеміс|D','astrid|Астрид и Лукас|Astrid & Lucas|Астрід і Лукас|D','byrna|Бирна|Byrna|Бірна|D','cascade|Каскад|Cascade|Каскад|D','cornelius|Корнелиус|Cornelius|Корнеліус|D','dante|Данте|Dante|Данте|D','daredevil|Сорвиголова|Daredevil|Шибайголова|D','darkstar|Темная звезда|Dark Star|Темна Зірка|D','elmir|Эльмир|Elmir|Елмір|D','eva|Ева|Eva|Єва|D','folio|Фолиант|Folio|Фоліант|D','fox|Фокс|Fox|Лисиця|D','ginger|Джинджер|Ginger|Джинджер|D','heidi|Хайди|Heidi|Хайді|D','helios|Гелиос|Helios|Геліос|D','iris|Айрис|Iris|Айріс|D','ishmael|Исмаил|Ishmael|Ісмаїл|D','jhu|Джу|Jhu|Джу|D','kai|Кай|Kai|Кай|D',"karkh|К'Арх|K'arkh|Кар'х|D",'kayla|Кейла|Kayla|Кейла|D','keira|Кира|Keira|Кіра|D','kendle|Кендл|Kendle|Кендл|D','krista|Криста|Krista|Кріста|D','lara|Лара Крофт|Lara Croft|Лара Крофт|D','lars|Ларс|Lars|Ларс|D','lilith|Лилит|Lilith|Ліліт|D','miu|Миу|Miu|Міу|D','mojo|Моджо|Mojo|Моджо|D','orion|Орион|Orion|Оріон|D','peppy|Пеппи|Peppy|Пеппі|D','qingmao|Цин Мао|Qing Mao|Цін Мао|D','satori|Сатори|Satori|Саторі|D','turtles|Черепашки-ниндзя|Teenage Mutant Ninja Turtles|Черепашки-ніндзя|D',"xesha|Ксе\'Ша|Xe'Sha|Ксеша|D",'yasmine|Ясмин|Yasmine|Ясмін|D',
 'andvari|Андвари|Andvari|Андварі|S','arachne|Арахна|Arachne|Арахна|S','crow|Кроу|Crow|Кроу|S','drayne|Дрейн|Drayne|Дрейн|S','faceless|Безликий|Faceless|Безликий|S','fafnir|Фафнир|Fafnir|Фафнір|S','isaac|Айзек|Isaac|Айзек|S','jet|Джет|Jet|Джет|S','jorgen|Йорген|Jorgen|Йорген|S','judge|Судья|Judge|Суддя|S','lian|Лиэн|Lian|Ліен|S','morrigan|Морриган|Morrigan|Морріган|S','nebula|Небула|Nebula|Небула|S','octavia|Октавия|Octavia|Октавія|S','oya|Ойя|Oya|Ойя|S','peech|Пич|Peech|Піч|S','phobos|Фобос|Phobos|Фобос|S','polaris|Полярис|Polaris|Поляріс|S','sebastian|Себастьян|Sebastian|Себастьян|S','soleil|Солей|Soleil|Солей|S','somna|Сомна|Somna|Сомна|S','tempus|Темпус|Tempus|Темпус|S','tristan|Тристан|Tristan|Трістан|S','agama|Агама|Agama|Агама|','wodryn|Водрин|Wodryn|Водрін|'
 ];
-// Curated pairs; 2 = official documented example, 1 = community hypothesis.
+/* Counter evidence review 2026-12-23 — Hero Wars: Alliance (mobile) only.
+   Official examples: support-hwa.nexters.com/hc/en-us/articles/17672642541074-Hero-Combinations.
+   Candidate screening: omg.rocks/herowars-mobile-best-hero-counters (Oct 2026), individual mobile guides,
+   theriagames.com/hero-wars-alliance/guides (older; retain only compatible mechanics);
+   focused analysis: herowars-olympus.com/wodryn-counter-guide-2026/, /the-secret-eva-counter-2026/,
+   /the-best-crow-counter/; YouTube NtI8Az5M3Qo (Byrna), iG32ciWBTEM (Kendle),
+   bgEWZrrxXvk (Agama), BEC-1sTg8kk (Crow); hwa.nexters.com/news-hub-news/agamas-season/get-ready-for-the-season.
+   December Martha rework: healing/totem candidates are conditional where current tests are absent.
+   Arena ratings and complete-team tests are NOT individual-matchup win rates. No Dominion Era imports.
+   4 = named publisher example; 3 = corroborated interaction; 2 = mobile guide/mechanical candidate;
+   1 = especially conditional candidate. Weights are heuristic evidence priorities, not statistics.
+   Some old community entries were removed or demoted (e.g. Crow silence is not a normal debuff;
+   Phobos targets highest MAGIC attack, not automatically Leonel). */
 const official={
- maya:'rufus celeste',judge:'rufus',helios:'rufus',orion:'rufus satori',ishmael:'celeste',thea:'celeste',astaroth:'celeste morrigan',dorian:'celeste',jorgen:'satori sebastian',karkh:'satori andvari',faceless:'andvari',kai:'andvari',lars:'andvari',keira:'corvus',ginger:'corvus',jet:'helios',yasmine:'helios'
+ maya:'rufus celeste',
+ judge:'rufus',
+ helios:'rufus',
+ orion:'rufus satori',
+ ishmael:'celeste',
+ thea:'celeste',
+ astaroth:'celeste morrigan',
+ dorian:'celeste',
+ jorgen:'satori sebastian',
+ karkh:'satori andvari',
+ faceless:'andvari',
+ kai:'andvari',
+ lars:'andvari',
+ keira:'corvus',
+ ginger:'corvus',
+ jet:'helios',
+ yasmine:'helios'
 };
-const community={
- aidan:'morrigan celeste phobos',alvanor:'iris phobos',amira:'cornelius phobos xesha',andvari:'heidi satori',arachne:'sebastian nebula',artemis:'helios ziri',aurora:'rufus corvus',byrna:'cornelius lian satori',cascade:'corvus iris',cleaver:'andvari dorian',corvus:'karkh qingmao',dante:'heidi phobos',daredevil:'helios corvus',dorian:'jorgen',electra:'iris julius',fafnir:'heidi oya',folio:'satori yasmine',guus:'celeste jorgen',heidi:'phobos lian',iris:'rufus phobos julius',isaac:'heidi soleil',jhu:'celeste martha',judge:'sebastian heidi',julius:'heidi oya jorgen',kayla:'morrigan corvus',kendle:'phobos jorgen',krista:'rufus andvari',leonel:'corvus phobos lian',lian:'nebula sebastian',martha:'celeste kayla',morrigan:'cornelius phobos',nebula:'heidi dante',octavia:'satori tempus',orion:'isaac cornelius',oya:'corvus iris',peech:'satori sebastian',phobos:'rufus jorgen',polaris:'satori soleil',rufus:'morrigan',satori:'rufus phobos',sebastian:'jorgen helios',soleil:'celeste iris',somna:'iris soleil',tempus:'iris cornelius',tristan:'satori jorgen',turtles:'heidi helios',xesha:'rufus phobos',yasmine:'corvus'
+const mechanic={
+ aidan:'celeste jorgen',
+ alvanor:'celeste phobos rufus',
+ amira:'phobos cornelius xesha',
+ andvari:'satori heidi soleil',
+ arachne:'sebastian soleil andvari',
+ artemis:'amira helios andvari ziri',
+ astaroth:'oya morrigan',
+ astrid:'cleaver dante iris',
+ aurora:'rufus corvus',
+ byrna:'satori cornelius lian yasmine',
+ cascade:'corvus iris lian',
+ celeste:'rufus cornelius',
+ chabba:'dante qingmao',
+ cleaver:'andvari',
+ cornelius:'sebastian jorgen',
+ corvus:'dante karkh qingmao',
+ dante:'heidi andvari tempus aurora',
+ daredevil:'helios corvus amira',
+ darkstar:'celeste nebula sebastian',
+ dorian:'jorgen cornelius',
+ drayne:'chabba alvanor lian jorgen',
+ electra:'iris jhu',
+ elmir:'dante helios ziri',
+ eva:'jorgen cleaver folio miu peech',
+ faceless:'sebastian soleil rufus',
+ fafnir:'oya heidi',
+ folio:'satori',
+ fox:'nebula sebastian soleil',
+ galahad:'celeste chabba qingmao',
+ ginger:'lian jorgen',
+ guus:'celeste helios jorgen',
+ heidi:'corvus lian phobos',
+ helios:'aurora corvus jorgen',
+ iris:'lian corvus phobos rufus',
+ isaac:'heidi',
+ ishmael:'helios amira ziri',
+ jet:'amira celeste',
+ jhu:'celeste martha jorgen',
+ jorgen:'nebula soleil',
+ judge:'heidi oya',
+ julius:'heidi oya amira',
+ kai:'rufus lian',
+ karkh:'andvari satori',
+ kayla:'corvus folio',
+ keira:'lian helios',
+ kendle:'phobos cornelius helios jorgen',
+ krista:'andvari rufus iris',
+ lara:'amira aurora heidi helios',
+ lars:'rufus phobos jorgen',
+ leonel:'helios corvus amira lian jorgen',
+ lian:'sebastian soleil',
+ lilith:'rufus lian jorgen',
+ luther:'folio faceless fox',
+ markus:'celeste chabba',
+ martha:'celeste',
+ maya:'cornelius phobos andvari',
+ miu:'cornelius jorgen lian',
+ mojo:'rufus lian phobos soleil',
+ morrigan:'cornelius phobos',
+ mushy:'corvus iris qingmao jorgen',
+ nebula:'dante darkstar heidi',
+ octavia:'satori tempus',
+ orion:'lian isaac cornelius',
+ oya:'corvus iris',
+ peech:'iris jorgen sebastian tempus',
+ peppy:'rufus jorgen soleil',
+ phobos:'rufus sebastian soleil',
+ polaris:'satori soleil',
+ qingmao:'arachne sebastian ziri',
+ rufus:'morrigan',
+ satori:'nebula cornelius rufus phobos',
+ sebastian:'helios amira jorgen',
+ soleil:'celeste iris',
+ somna:'iris soleil',
+ tempus:'iris cornelius',
+ thea:'jorgen cleaver',
+ tristan:'dante aurora jorgen',
+ turtles:'aurora heidi helios soleil',
+ xesha:'rufus phobos cornelius',
+ yasmine:'corvus faceless celeste',
+ ziri:'chabba orion',
+ crow:'lian somna',
+ wodryn:'dante iris'
+};
+const corroborated={
+ aidan:'celeste',
+ astaroth:'oya',
+ artemis:'amira helios',
+ byrna:'satori cornelius yasmine',
+ cleaver:'andvari',
+ cornelius:'sebastian',
+ corvus:'dante',
+ dante:'heidi andvari',
+ daredevil:'corvus helios',
+ dorian:'celeste',
+ elmir:'dante helios',
+ fafnir:'oya heidi',
+ folio:'satori',
+ ginger:'corvus lian',
+ guus:'celeste',
+ iris:'lian rufus',
+ isaac:'heidi',
+ julius:'heidi oya',
+ karkh:'andvari',
+ kayla:'corvus',
+ kendle:'phobos cornelius',
+ leonel:'helios corvus',
+ lilith:'rufus lian',
+ maya:'celeste rufus',
+ orion:'rufus satori',
+ rufus:'morrigan',
+ satori:'nebula',
+ sebastian:'helios amira',
+ yasmine:'helios corvus',
+ crow:'somna lian',
+ wodryn:'dante',
+ eva:'jorgen'
+};
+const situational={
+ aidan:'morrigan phobos cornelius jhu cleaver agama',
+ alvanor:'cornelius iris tempus',
+ amira:'rufus jorgen sebastian kendle',
+ andvari:'sebastian',
+ arachne:'nebula celeste folio jorgen',
+ artemis:'julius isaac phobos somna',
+ astaroth:'drayne kendle jet yasmine',
+ astrid:'aurora darkstar keira karkh peech somna',
+ aurora:'chabba tempus faceless miu',
+ byrna:'celeste somna drayne thea agama',
+ cascade:'jhu jorgen peech somna xesha',
+ celeste:'aurora heidi isaac karkh',
+ chabba:'celeste darkstar jet',
+ cleaver:'dorian martha jorgen lian wodryn',
+ cornelius:'jhu keira isaac',
+ corvus:'ishmael faceless',
+ dante:'lian phobos dorian jorgen ziri',
+ daredevil:'oya ziri',
+ darkstar:'soleil',
+ dorian:'cleaver jhu agama',
+ drayne:'amira ziri celeste',
+ electra:'cleaver julius keira',
+ elmir:'keira',
+ eva:'kendle iris polaris',
+ faceless:'phobos',
+ fafnir:'amira soleil',
+ folio:'yasmine cornelius rufus',
+ fox:'jorgen ziri',
+ galahad:'dante jet fox jorgen rufus',
+ ginger:'alvanor jhu kayla luther orion yasmine',
+ guus:'andvari agama',
+ heidi:'cornelius tempus wodryn',
+ helios:'cleaver luther phobos',
+ iris:'amira aurora julius octavia somna',
+ isaac:'soleil oya',
+ ishmael:'astrid dante krista xesha electra',
+ jet:'iris jhu phobos',
+ jhu:'alvanor amira arachne elmir faceless helios judge thea',
+ jorgen:'martha',
+ judge:'maya sebastian soleil thea',
+ julius:'jorgen',
+ kai:'celeste phobos',
+ karkh:'arachne celeste morrigan mushy yasmine',
+ kayla:'darkstar faceless maya morrigan',
+ keira:'astrid jorgen xesha',
+ kendle:'oya iris satori wodryn',
+ krista:'cornelius corvus dorian jorgen phobos',
+ lara:'alvanor dante kayla',
+ lars:'cleaver dorian iris jhu',
+ leonel:'somna',
+ lian:'celeste corvus kayla nebula wodryn',
+ lilith:'isaac jhu kayla qingmao',
+ luther:'cascade maya',
+ markus:'heidi oya agama',
+ martha:'cleaver kayla keira luther orion agama',
+ maya:'fafnir karkh agama wodryn',
+ miu:'iris jhu nebula satori',
+ mojo:'cornelius iris jorgen satori',
+ morrigan:'celeste ishmael jhu agama',
+ mushy:'celeste fox phobos',
+ nebula:'maya',
+ octavia:'cascade maya heidi',
+ orion:'corvus jorgen',
+ oya:'satori yasmine ziri',
+ peech:'satori',
+ peppy:'dorian jhu',
+ phobos:'cleaver corvus jhu jorgen karkh satori',
+ qingmao:'celeste chabba julius',
+ satori:'celeste iris isaac jorgen',
+ sebastian:'celeste',
+ soleil:'kayla',
+ tempus:'xesha yasmine',
+ thea:'iris jhu agama',
+ tristan:'martha satori',
+ xesha:'amira fafnir jorgen morrigan yasmine',
+ yasmine:'iris',
+ ziri:'yasmine',
+ crow:'electra',
+ agama:'crow lian tristan rufus nebula byrna',
+ wodryn:'polaris judge isaac'
 };
 const heroes=Object.fromEntries(rows.map(row=>{const [id,ru,en,uk,role]=row.split('|');return [id,{id,ru,en,uk,role}];}));
 // Picker classes are independent of the existing counter-scoring roles.
@@ -41,9 +267,9 @@ function filterHeroes(query,role,chosen,locale){
  return Object.keys(heroes).filter(id=>!blocked.has(id)&&(!role||classById[id]===role)&&(!q||searchKeys[id].some(k=>k.startsWith(q)))).sort((a,b)=>collator.compare(heroes[a][locale],heroes[b][locale]));
 }
 const ids=Object.keys(heroes), rules={};
-for(const [weight,source] of [[1,community],[2,official]])for(const [target,list] of Object.entries(source)){
+for(const [weight,source] of [[1,situational],[2,mechanic],[3,corroborated],[4,official]])for(const [target,list] of Object.entries(source)){
  if(!heroes[target])continue;
- for(const id of list.split(' '))if(heroes[id]){rules[target]??={};rules[target][id]=Math.max(rules[target][id]||0,weight);}
+ for(const id of list.split(' '))if(heroes[id]&&id!==target){rules[target]??={};rules[target][id]=Math.max(rules[target][id]||0,weight);}
 }
 const translations={
 ru:{title:'Контрсоставы',enemy:'Состав противника',choose:'Выберите героев противника (от 1 до 5)',slot:'Герой',none:'Выбрать героя',exclude:'Исключить непрокачанных героев',excludePick:'Выбрать исключаемого героя',add:'Исключить',find:'Найти контрсоставы',reset:'Сбросить',back:'← Назад',note:'Подбор по механикам и отдельным контргероям. Не симуляция боя; мощь, прокачка и вероятность победы не рассчитываются.',empty:'Сначала выберите хотя бы одного противника.',noData:'Для выбранных героев пока нет известных контрпиков в базе.',missing:'Пока нет данных по:',noTeam:'Не удалось собрать сбалансированную пятёрку из доступных героев.',best:'Лучшие контрпики',teams:'Составы для проверки',coverage:'Покрытие',vs:'против',of:'из',official:'Официальные механики',community:'Данные сообщества',sources:'Основания подбора',heuristic:'Оценка по контрпикам, не процент побед.',against:'Контрит по данным базы:',remove:'Убрать из исключений',open:'Контрсоставы',recommend:'Рекомендуемый состав',noExclude:'Нет исключений',unknown:'Не учитываются в подборе:',sourceOfficial:'Официальная справка Hero Wars: Alliance',sourceCommunity:'Публичный справочник контргероев (мобильная версия)'},
@@ -56,6 +282,9 @@ Object.assign(translations.uk,{search:'Пошук героя',allRoles:'Усі �
 Object.assign(translations.ru,{title:'Контрпики',open:'Контрпики',find:'Найти контрпики',best:'Контрпики',communityLegend:'* Рекомендации сообщества'});
 Object.assign(translations.en,{title:'Counter picks',open:'Counter picks',find:'Find counter picks',best:'Counter picks',communityLegend:'* Community recommendations'});
 Object.assign(translations.uk,{title:'Контрпіки',open:'Контрпіки',find:'Знайти контрпіки',best:'Контрпіки',communityLegend:'* Рекомендації спільноти'});
+Object.assign(translations.ru,{conditionalShort:'сит.',relic30:'реликвия 30',beforeRelic10:'до реликвии 10',note:'Подбор по механикам и рекомендациям. Ситуативные контрпики зависят от состава, позиции, прокачки и реликвий. Число совпадений — не вероятность победы.'});
+Object.assign(translations.en,{conditionalShort:'situational',relic30:'relic 30',beforeRelic10:'before relic 10',note:'Mechanics-based recommendations. Situational picks depend on lineup, position, upgrades and relics. Match count is not a win probability.'});
+Object.assign(translations.uk,{conditionalShort:'сит.',relic30:'реліквія 30',beforeRelic10:'до реліквії 10',note:'Підбір за механіками та рекомендаціями. Ситуативні контрпіки залежать від складу, позиції, прокачування й реліквій. Кількість збігів — не ймовірність перемоги.'});
 const lang=()=>['ru','en','uk'].includes(document.documentElement.lang)?document.documentElement.lang:'ru';
 const tr=k=>translations[lang()][k]||translations.ru[k]||k;
 const name=id=>heroes[id]?.[lang()]||id;
@@ -139,16 +368,33 @@ function updateExcluded(){
 }
 function invalidate(){result=null;status.textContent='';resultBox.replaceChildren();}
 function scoreHero(id,enemies){
- const hits=enemies.map(e=>({e,w:rules[e]?.[id]||0})).filter(x=>x.w);
- return {id,hits,count:hits.length,official:hits.filter(x=>x.w===2).length};
+ const hits=enemies.map(e=>{
+  let w=rules[e]?.[id]||0;
+  // Their ability to resurrect one another exists only when both are fielded.
+  if(id==='morrigan'&&(e==='aidan'||e==='kayla')){
+   const paired=enemies.includes('aidan')&&enemies.includes('kayla');
+   if(paired)w=Math.max(w,3);
+   else if(enemies.length===5)w=0;
+  }
+  return {e,w};
+ }).filter(x=>x.w);
+ return {id,hits,count:hits.length,official:hits.filter(x=>x.w===4).length,score:hits.reduce((n,x)=>n+x.w,0),direct:hits.filter(x=>x.w>=2).length};
 }
 function calculate(enemies,excludedSet){
- const available=ids.filter(id=>!excludedSet.has(id)&&heroes[id].role);
+ const available=ids.filter(id=>!excludedSet.has(id));
  const hStats=Object.fromEntries(available.map(id=>[id,scoreHero(id,enemies)]));
- const byHero=(a,b)=>hStats[b].count-hStats[a].count||hStats[b].official-hStats[a].official||a.localeCompare(b);
+ const byHero=(a,b)=>Number(hStats[b].direct>0)-Number(hStats[a].direct>0)||hStats[b].score-hStats[a].score||hStats[b].direct-hStats[a].direct||hStats[b].count-hStats[a].count||hStats[b].official-hStats[a].official||a.localeCompare(b);
  const picks=available.filter(id=>hStats[id].count).sort(byHero);
  const missing=enemies.filter(e=>!picks.some(id=>rules[e]?.[id]));
  return {enemies,picks,missing,hStats};
+}
+function conditionLabel(id,target){
+ if(id==='wodryn')return tr('relic30');
+ if(id==='electra'&&target==='crow')return tr('relic30');
+ if(target==='agama'&&(id==='nebula'||id==='byrna'))return tr('beforeRelic10');
+ if(id==='morrigan'&&target==='aidan')return name('kayla')+' + '+name('aidan');
+ if(id==='morrigan'&&target==='kayla')return name('kayla')+' + '+name('aidan');
+ return tr('conditionalShort');
 }
 function section(key){const box=el('section','info-card cf-card');box.append(label('h3','',key));return box;}
 function renderResults(){
@@ -162,7 +408,7 @@ function renderResults(){
  for(const id of data.picks){
   const item=el('div','cf-result-row');const stat=data.hStats[id];
   const head=el('div','cf-result-head');head.append(el('strong','',name(id)),el('small','cf-coverage',stat.count+' / '+data.enemies.length));item.append(head);
-  item.append(el('small','hint',tr('vs')+': '+stat.hits.map(x=>name(x.e)).join(', ')));
+  item.append(el('small','hint',tr('vs')+': '+stat.hits.slice().sort((a,b)=>b.w-a.w).map(x=>name(x.e)+(x.w===1?' ('+conditionLabel(id,x.e)+')':'')).join(', ')));
   counterCard.append(item);
  }
  resultBox.append(counterCard);
