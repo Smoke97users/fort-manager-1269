@@ -37,6 +37,7 @@ async function telegram(token: string, method: string, payload: Record<string, u
   if (!response.ok || result?.ok !== true) throw new Error(String(result?.description || "Telegram API error"));
   return result.result;
 }
+function html(v: unknown) { return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\\"","&quot;"); }
 function safeText(v: unknown, max = 120) {
   return typeof v === "string" ? v.normalize("NFC").trim().slice(0,max) : "";
 }
@@ -161,6 +162,32 @@ Deno.serve(async req => {
       const {error}=await db.from("hub_mines_config").update(update).eq("id",1);
       if(error)throw error;
       return reply({success:true,enabled:payload.enabled,baseline_at:update.baseline_at||null});
+    }
+
+    if (action === "mines_send_snapshot") {
+      requireAdmin();
+      const {data:config,error:configError}=await db.from("hub_mines_config").select("telegram_chat_id").eq("id",1).single();
+      if(configError)throw configError;
+      if(!config?.telegram_chat_id)return reply({error:"Сначала подключите Telegram-группу"},400);
+      const {data:watch,error:watchError}=await db.from("hub_mines_watchlist").select("clan_id,clan_name").eq("enabled",true);
+      if(watchError)throw watchError;
+      const ids=(watch||[]).map(x=>String(x.clan_id));
+      if(!ids.length)return reply({error:"Сначала выберите отслеживаемые гильдии"},400);
+      const {data:mines,error:mineError}=await db.from("hub_mines_live")
+        .select("mine_config_id,x,y,owner_name,owner_user_id,clan_id,clan_name,resource_amount,expires_at")
+        .eq("server_id",1269).eq("status","occupied").in("clan_id",ids)
+        .order("clan_name").order("mine_config_id").order("y").order("x").limit(1500);
+      if(mineError)throw mineError;
+      if(!mines?.length)return reply({success:true,mines:0,messages:0});
+      let messages=0;
+      for(let i=0;i<mines.length;i+=22){
+        const part=mines.slice(i,i+22);
+        const lines=part.map(m=>"• <b>"+html(m.clan_name||m.clan_id)+"</b> · "+html(m.owner_name||m.owner_user_id||"неизвестен")+" · <code>"+(m.x??"—")+", "+(m.y??"—")+"</code> · #"+(m.mine_config_id??"—")+" · "+(m.resource_amount==null?"—":Number(m.resource_amount).toLocaleString("ru-RU"))).join("\\n");
+        const header="<b>⛏ Шахты LIVE · текущие занятые шахты</b>\\nГильдий в фильтре: "+ids.length+" · шахт: "+mines.length+"\\n\\n";
+        await telegram(botToken,config.telegram_chat_id,header+lines);
+        messages++;
+      }
+      return reply({success:true,mines:mines.length,messages});
     }
 
     if (action === "mines_capture_token_issue") {
