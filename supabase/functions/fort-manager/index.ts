@@ -125,7 +125,7 @@ async function sendMineSnapshot(db:any, token:string, recipient:string|number):P
     .in("clan_id",ids).order("clan_name").order("x").order("y").limit(300);
   if(minesError)throw minesError;
 
-  const clean=(v:any,max=90)=>String(v??"").replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/\\s+/g," ").trim().slice(0,max);
+  const clean=(v:any,max=90)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max);
   const updated=config.last_sync_at?new Date(config.last_sync_at).toLocaleString("ru-RU",{timeZone:"Europe/Berlin"}):"время неизвестно";
   const lines=["⛏ Текущие занятые шахты выбранных гильдий · сервер 1269","Последнее обновление: "+updated,""];
   if(!mines?.length){
@@ -145,10 +145,10 @@ async function sendMineSnapshot(db:any, token:string, recipient:string|number):P
   }
 
   const chunks:string[]=[];
-  let chunk=lines[0]+"\\n"+lines[1]+"\\n";
+  let chunk=lines[0]+"\n"+lines[1]+"\n";
   for(const line of lines.slice(2)){
-    if(chunk.length+line.length+1>3500){chunks.push(chunk.trim());chunk=lines[0]+" (продолжение)\\n";}
-    chunk+=line+"\\n";
+    if(chunk.length+line.length+1>3500){chunks.push(chunk.trim());chunk=lines[0]+" (продолжение)\n";}
+    chunk+=line+"\n";
   }
   if(chunk.trim())chunks.push(chunk.trim());
   for(const message of chunks){
