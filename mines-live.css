@@ -1,1 +1,19 @@
-#minesLive .mines-live-table{width:100%;overflow-x:auto}#minesLive .mines-live-row{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(60px,.45fr) minmax(110px,1fr) minmax(120px,1fr) minmax(90px,.8fr) minmax(145px,1fr);gap:10px;align-items:center;padding:11px 9px;border-bottom:1px solid var(--border,#334155);font-size:13px}#minesLive .mines-live-head{color:var(--muted,#9ca3af);font-size:11px}#minesLive .mines-live-coordinate{font-weight:700;color:var(--accent,#eacb87)}#minesLive .mines-live-line{margin:5px 0;font-size:13px}#minesLiveAdmin label{display:block;margin:10px 0}#minesLiveGuilds{display:grid;gap:5px;margin:10px 0}#minesLiveGuilds .mines-live-guild{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--border,#334155);border-radius:9px}#minesLive .mines-live-event{margin:8px 0}@media(max-width:720px){#minesLive .mines-live-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 7px}#minesLive .mines-live-head{display:none}#minesLive .mines-live-row span:nth-child(odd){color:var(--muted,#9ca3af)}}
+#minesLive .mines-live-table{display:grid;gap:9px;width:100%}
+#minesLive .mines-live-card{min-width:0;padding:12px 13px;border:1px solid var(--border,#334155);border-radius:12px;background:rgba(255,255,255,.025)}
+#minesLive .mines-live-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#minesLive .mines-live-coordinate{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:var(--accent,#eacb87);font-size:18px;font-weight:800;letter-spacing:.2px;text-align:left;cursor:pointer}
+#minesLive .mines-live-coordinate:after{content:'⧉';font-size:13px;opacity:.65}
+#minesLive .mines-live-config{flex:none;padding:3px 8px;border:1px solid var(--border,#526176);border-radius:20px;color:var(--muted,#aab7c6);font-size:11px}
+#minesLive .mines-live-owner{margin-top:8px;color:var(--text,#f4f6f8);font-size:16px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+#minesLive .mines-live-guild{margin-top:3px;color:var(--muted,#b9c5d2);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#minesLive .mines-live-card-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--border,#334155)}
+#minesLive .mines-live-end{display:grid;gap:2px}
+#minesLive .mines-live-end-label{color:var(--muted,#9ca3af);font-size:11px}
+#minesLive .mines-live-end-time{color:#8fdaa7;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+#minesLive .mines-live-expired{color:#e6a18e;font-size:14px;font-weight:750}
+#minesLive .mines-live-end-date{color:var(--muted,#9ca3af);font-size:11px}
+#minesLive .mines-live-line{margin:5px 0;font-size:13px}
+#minesLiveAdmin label{display:block;margin:10px 0}
+#minesLiveGuilds{display:grid;gap:5px;margin:10px 0}
+#minesLiveGuilds .mines-live-guild{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--border,#334155);border-radius:9px}
+#minesLive .mines-live-event{margin:8px 0}
