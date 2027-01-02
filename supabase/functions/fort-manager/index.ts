@@ -126,8 +126,10 @@ async function sendMineSnapshot(db:any, token:string, recipient:string|number):P
   if(minesError)throw minesError;
 
   const clean=(v:any,max=90)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max);
-  const updated=config.last_sync_at?new Date(config.last_sync_at).toLocaleString("ru-RU",{timeZone:"Europe/Berlin"}):"время неизвестно";
-  const lines=["⛏ Текущие занятые шахты выбранных гильдий · сервер 1269","Последнее обновление: "+updated,...(!trackingActive?["⚠️ Мониторинг сейчас выключен. Это последний сохранённый снимок, он может быть неактуален."]:[]),""];
+  const lastSync=config?.last_sync_at?Date.parse(config.last_sync_at):NaN;
+  const updated=Number.isFinite(lastSync)?new Date(lastSync).toLocaleString("ru-RU",{timeZone:"Europe/Berlin"}):"время неизвестно";
+  const stale=!Number.isFinite(lastSync)||Date.now()-lastSync>5*60*1000;
+  const lines=["⛏ Текущие занятые шахты выбранных гильдий · сервер 1269","Последнее обновление: "+updated,...(!trackingActive?["ℹ️ Автоматические уведомления о новых захватах пока выключены."]:[]),...(stale?["⚠️ Данные не обновлялись более 5 минут или время обновления неизвестно."]:[]),""];
   if(!mines?.length){
     lines.push("На последнем снимке занятых шахт выбранных гильдий не обнаружено.");
   }else{
