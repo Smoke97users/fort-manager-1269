@@ -139,7 +139,20 @@ Deno.serve(async req => {
       const {data:watch,error:watchError}=await db.from("hub_mines_watchlist").select("clan_id").eq("enabled",true);
       if(watchError)throw watchError;
       const watchIds=new Set((watch||[]).map(x=>String(x.clan_id)));
+      let personalRecipients:string[]=[];
       if(watchIds.size){
+        const {data:personalPrefs,error:personalPrefsError}=await db.from("hub_user_settings")
+          .select("recipient").filter("prefs->>push_mines","eq","true");
+        if(personalPrefsError)console.error("mines personal preferences error",personalPrefsError);
+        else if(personalPrefs?.length){
+          const ids=personalPrefs.map(x=>String(x.recipient)).filter(x=>/^\\d{1,20}$/.test(x));
+          if(ids.length){
+            const {data:enabledPush,error:enabledPushError}=await db.from("hub_push_prefs")
+              .select("recipient").eq("enabled",true).in("recipient",ids);
+            if(enabledPushError)console.error("mines Telegram permission lookup error",enabledPushError);
+            else personalRecipients=(enabledPush||[]).map(x=>String(x.recipient));
+          }
+        }
         const {data:pending,error:pendingError}=await db.from("hub_mines_history").select("*").eq("server_id",1269)
           .in("new_clan_id",[...watchIds]).in("event_type",["occupied","owner_changed"])
           .is("notified_at",null).gt("observed_at",config.baseline_at)
@@ -156,6 +169,10 @@ Deno.serve(async req => {
           const message="<b>⛏ Шахты LIVE · "+kind+"</b>\nГильдия: <b>"+guild+"</b>\nИгрок: "+player+"\nКоординаты: <code>"+(event.x??"—")+", "+(event.y??"—")+"</code>\nКонфигурация: #"+(event.mine_config_id??"—")+"\nРесурсы: "+(event.resource_amount??"—");
           try{
             await telegram(botToken,config.telegram_chat_id,message);
+            for(const recipient of personalRecipients){
+              try{await telegram(botToken,recipient,message);}
+              catch(personalError){console.warn("Personal mine notification failed for",recipient,String(personalError?.message||personalError).slice(0,200));}
+            }
             const {error}=await db.from("hub_mines_history").update({notified_at:new Date().toISOString(),notification_claimed_at:null,notification_error:null}).eq("id",event.id);
             if(error)throw error;notified++;
           }catch(error){
