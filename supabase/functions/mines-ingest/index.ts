@@ -140,8 +140,10 @@ Deno.serve(async req => {
       if(watchError)throw watchError;
       const watchIds=new Set((watch||[]).map(x=>String(x.clan_id)));
       if(watchIds.size){
-        const {data:pending,error:pendingError}=await db.from("hub_mines_history").select("*").is("notified_at",null)
-          .gt("observed_at",config.baseline_at).order("observed_at",{ascending:true}).limit(40);
+        const {data:pending,error:pendingError}=await db.from("hub_mines_history").select("*").eq("server_id",1269)
+          .in("new_clan_id",[...watchIds]).in("event_type",["occupied","owner_changed"])
+          .is("notified_at",null).gt("observed_at",config.baseline_at)
+          .order("observed_at",{ascending:true}).limit(40);
         if(pendingError)throw pendingError;
         for(const event of pending||[]){
           if(!event.new_clan_id||!watchIds.has(String(event.new_clan_id)))continue;
