@@ -105,14 +105,14 @@ Deno.serve(async req => {
         if(old?.owner_known&&!row.owner_known){
           row={...row,owner_known:true,status:old.status,owner_user_id:old.owner_user_id,owner_name:old.owner_name,owner_level:old.owner_level,owner_power:old.owner_power,clan_id:old.clan_id,clan_name:old.clan_name,gathering_started_at:old.gathering_started_at,gathering_speed:old.gathering_speed,planned_duration_ms:old.planned_duration_ms};
         }
-        if(old&&row.owner_known){
-          const changed=!old.owner_known||old.status!==row.status||String(old.owner_user_id??"")!==String(row.owner_user_id??"")||String(old.clan_id??"")!==String(row.clan_id??"");
+        if(row.owner_known){
+          const changed=!old?row.status==="occupied":(!old.owner_known||old.status!==row.status||String(old.owner_user_id??"")!==String(row.owner_user_id??"")||String(old.clan_id??"")!==String(row.clan_id??""));
           if(changed){
             const type=eventType(old,row);
             const eventKey=await sha256([row.map_id,row.mine_id,row.observed_at,type,row.owner_user_id||"",row.clan_id||""].join("|"));
             history.push({
               event_key:eventKey,server_id:1269,map_id:row.map_id,mine_id:row.mine_id,mine_config_id:row.mine_config_id,x:row.x,y:row.y,
-              event_type:type,previous_owner_user_id:old.owner_user_id,previous_owner_name:old.owner_name,previous_clan_id:old.clan_id,previous_clan_name:old.clan_name,
+              event_type:type,previous_owner_user_id:old?.owner_user_id??null,previous_owner_name:old?.owner_name??null,previous_clan_id:old?.clan_id??null,previous_clan_name:old?.clan_name??null,
               new_owner_user_id:row.owner_user_id,new_owner_name:row.owner_name,new_clan_id:row.clan_id,new_clan_name:row.clan_name,
               resource_amount:row.resource_amount,observed_at:row.observed_at,capture_owner_id:tokenRow.owner_id
             });
