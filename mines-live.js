@@ -89,6 +89,11 @@ async function testChat(){
  try{const d=await call('mines_chat_test',{chat_id});status('Группа подключена: '+d.chat_title+'. Бот отправил проверочное сообщение.');await loadMinesLive();}
  catch(e){status(e.message,true);}
 }
+async function sendSnapshot(){
+ if(!confirm('Отправить в Telegram-группу текущий список занятых шахт выбранных гильдий?'))return;
+ try{const d=await call('mines_send_snapshot');status(d.mines?'В группу отправлено шахт: '+d.mines+' · сообщений: '+d.messages:'Сейчас нет занятых шахт выбранных гильдий.');}
+ catch(e){status(e.message,true);}
+}
 async function toggleTracking(){
  const enabled=cache?.config?.tracking_enabled!==true;
  if(enabled&&!confirm('Начать отслеживание с текущего состояния карты? Старые занятые шахты не будут отправлены как новые уведомления.'))return;
@@ -107,7 +112,7 @@ async function revokeToken(){
 function copyToken(){const out=$('minesLiveCaptureToken');if(!out?.value)return;out.select();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(out.value).then(()=>status('Токен скопирован.')).catch(()=>status('Выдели токен и скопируй вручную.'));else status('Выдели токен и скопируй вручную.');}
 $('minesLiveRefresh')?.addEventListener('click',loadMinesLive);
 $('minesLiveSearch')?.addEventListener('input',e=>{search=e.target.value;renderMines();});
-$('minesLiveSaveGuilds')?.addEventListener('click',saveWatchlist);
+$('minesLiveSaveGuilds')?.addEventListener('click',saveWatchlist);$('minesLiveSnapshotSend')?.addEventListener('click',sendSnapshot);
 $('minesLiveChatSave')?.addEventListener('click',testChat);
 $('minesLiveTrackingToggle')?.addEventListener('click',toggleTracking);
 $('minesLiveTokenIssue')?.addEventListener('click',issueToken);
