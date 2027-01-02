@@ -270,16 +270,6 @@ Deno.serve(async req => {
     const action = body.action ?? "state";
     const payload = body.payload ?? {};
 
-    if(action==="mine_snapshot_send"){
-      try{
-        const message=await sendMineSnapshot(db,token,user.id);
-        return reply({success:true,mines_snapshot_message:message});
-      }catch(snapshotError){
-        console.error("Mine snapshot delivery failed",snapshotError);
-        return reply({error:"Не удалось отправить список шахт. Проверьте разрешение Telegram на сообщения от бота."},502);
-      }
-    }
-
 
 
     if (
@@ -357,6 +347,16 @@ Deno.serve(async req => {
           "Выполняется обновление Alliance Hub.",
         maintenance: maintenanceConfig
       }, 503);
+    }
+
+    if(action==="mine_snapshot_send"){
+      try{
+        const message=await sendMineSnapshot(db,token,user.id);
+        return reply({success:true,mines_snapshot_message:message});
+      }catch(snapshotError){
+        console.error("Mine snapshot delivery failed",snapshotError);
+        return reply({error:"Не удалось отправить список шахт. Проверьте разрешение Telegram на сообщения от бота."},502);
+      }
     }
 
     // Ограничения для пользователей без гильдии.
