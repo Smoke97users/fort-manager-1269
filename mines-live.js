@@ -55,7 +55,7 @@ function renderAdmin(){
  const chatStatus=$('minesLiveChatStatus');if(chatStatus)chatStatus.textContent=config.chat_title?'Подключена группа: '+config.chat_title:(config.chat_configured?'Группа подключена':'Группа не подключена');
  const tracking=$('minesLiveTrackingStatus');if(tracking)tracking.textContent=config.tracking_enabled?'Оповещения включены':'Оповещения выключены';
  const trackButton=$('minesLiveTrackingToggle');if(trackButton)trackButton.textContent=config.tracking_enabled?'Остановить уведомления':'Начать отслеживание';
- const tokenStatus=$('minesLiveTokenStatus');if(tokenStatus)tokenStatus.textContent=cache?.capture_token_active?'Токен Capture активен':'Токен Capture не создан';const ownerOnly=['minesLiveTokenIssue','minesLiveTokenRevoke'].map(id=>$(id));for(const b of ownerOnly)if(b)b.hidden!==cache?.is_owner;const copy=$('minesLiveTokenCopy');if(copy)copy.hidden=!cache?.is_owner||!cache?.capture_token_active;
+ const tokenStatus=$('minesLiveTokenStatus');if(tokenStatus)tokenStatus.textContent=cache?.capture_token_active?'Токен Capture активен':'Токен Capture не создан';const ownerOnly=['minesLiveTokenIssue','minesLiveTokenRevoke'].map(id=>$(id));for(const b of ownerOnly)if(b)b.hidden=!cache?.is_owner;const copy=$('minesLiveTokenCopy');if(copy)copy.hidden=!cache?.is_owner||!cache?.capture_token_active;
  const list=$('minesLiveGuilds');if(!list)return;list.replaceChildren();
  const selected=new Set((cache?.watchlist||[]).map(x=>String(x.clan_id)));
  const clans=cache?.clans||[];
