@@ -1,0 +1,7 @@
+project_id = "anplyqujafmxblmmsbad"
+
+[functions.mines-control]
+verify_jwt = false
+
+[functions.mines-ingest]
+verify_jwt = false
