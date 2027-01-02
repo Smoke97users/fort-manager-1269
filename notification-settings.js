@@ -19,7 +19,7 @@ document.addEventListener('visibilitychange',refreshSnow);refreshSnow();
 const visualPrefs={animationSetting:['animations',true,'hub-animate'],compactSetting:['compact',false,'hub-compact'],largeTextSetting:['large-text',false,'hub-large-text']};
 function applyVisualPrefs(){for(const [id,[key,fallback,cls]] of Object.entries(visualPrefs)){const v=hubRead(key,fallback)===true;el(id).checked=v;document.body.classList.toggle(cls,v);}}
 for(const [id,[key]] of Object.entries(visualPrefs))el(id).onchange=()=>{hubWrite(key,el(id).checked);applyVisualPrefs();};
-const accountPrefs={block_dm:false,hide_online:false,push_dm:true,push_news:true,push_apps:true,push_cases:true,push_forts:true};
+const accountPrefs={block_dm:false,hide_online:false,push_dm:true,push_news:true,push_apps:true,push_cases:true,push_forts:true,push_mines:false};
 let currentPrefs={},accountBusy=false,accountLoaded=false;
 function drawAccountPrefs(message=''){for(const [id,defaultValue] of Object.entries(accountPrefs)){el(id).checked=currentPrefs[id]??defaultValue;el(id).disabled=accountBusy||!accountLoaded;}text('personalSettingStatus',message);}
 async function loadAccountPrefs(patch){if(accountBusy)return false;accountBusy=true;drawAccountPrefs('Загрузка…');try{const d=await api('social_state',{settings:true,...(patch?{patch}: {})});currentPrefs=d.prefs||{};accountLoaded=true;drawAccountPrefs(patch?'Сохранено':'');return true;}catch(e){drawAccountPrefs(e.message);return false;}finally{accountBusy=false;for(const id of Object.keys(accountPrefs))el(id).disabled=!accountLoaded;}}
