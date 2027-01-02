@@ -34,13 +34,20 @@ function renderMines(){
   const card=node('article','mines-live-card');
   const head=node('div','mines-live-card-head');
   const coords=String(m.x??'—')+', '+String(m.y??'—');
-  const coordinate=node('button','mines-live-coordinate',coords);
+  head.append(node('span','mines-live-coords',coords));
+  const coordinate=node('button','mines-live-copy','⧉');
   coordinate.type='button';coordinate.title='Скопировать координаты';coordinate.setAttribute('aria-label','Скопировать координаты '+coords);
-  coordinate.addEventListener('click',()=>{
-   if(!navigator.clipboard?.writeText){status('Копирование недоступно в этом окне.',true);return;}
-   navigator.clipboard.writeText(String(m.x??'')+', '+String(m.y??''))
-    .then(()=>status('Координаты '+coords+' скопированы.'))
-    .catch(()=>status('Не удалось скопировать координаты.',true));
+  coordinate.addEventListener('click',async()=>{
+   let copied=false;
+   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(String(m.x??'')+', '+String(m.y??''));copied=true;}}catch{}
+   if(!copied){
+    const field=node('textarea','',String(m.x??'')+', '+String(m.y??''));
+    field.setAttribute('readonly','');field.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none';
+    document.body.append(field);field.select();field.setSelectionRange(0,field.value.length);
+    try{copied=document.execCommand('copy');}catch{}finally{field.remove();}
+   }
+   if(copied){coordinate.textContent='✓';status('Координаты '+coords+' скопированы.');setTimeout(()=>{coordinate.textContent='⧉';},1300);}
+   else{status('Не удалось скопировать координаты.',true);}
   });
   head.append(coordinate);
   if(m.mine_config_id!=null)head.append(node('span','mines-live-config','#'+m.mine_config_id));
