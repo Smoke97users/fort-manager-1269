@@ -17,3 +17,10 @@
 #minesLiveGuilds{display:grid;gap:5px;margin:10px 0}
 #minesLiveGuilds .mines-live-guild{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:1px solid var(--border,#334155);border-radius:9px}
 #minesLive .mines-live-event{margin:8px 0}
+
+/* Tiny copy icon: keep the coordinate itself prominent, not the button. */
+#minesLive .mines-live-card-head{justify-content:flex-start;gap:8px}
+#minesLive .mines-live-coords{color:var(--accent,#eacb87);font-size:17px;font-weight:800;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+#minesLive button.mines-live-copy{appearance:none!important;box-sizing:border-box!important;display:inline-grid!important;place-items:center!important;flex:0 0 27px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;margin:0!important;padding:0!important;border:1px solid #53677d!important;border-radius:7px!important;background:#24364a!important;color:#dce6f1!important;font-size:15px!important;line-height:1!important;font-weight:500!important;box-shadow:none!important;cursor:pointer}
+#minesLive button.mines-live-copy:active{transform:scale(.94)}
+#minesLive .mines-live-config{margin-left:auto}
