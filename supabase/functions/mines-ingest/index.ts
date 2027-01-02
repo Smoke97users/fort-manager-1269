@@ -37,8 +37,25 @@ function eventType(old: any, next: any) {
   if (!old || !old.owner_known) return next.status === "occupied" ? "occupied" : "status_confirmed";
   if (old.status === "occupied" && next.status === "free") return "freed";
   if (old.status !== "occupied" && next.status === "occupied") return "occupied";
-  if (old.owner_user_id !== next.owner_user_id || old.clan_id !== next.clan_id) return "owner_changed";
+  if (String(old.owner_user_id??"") !== String(next.owner_user_id??"")) return "owner_changed";
   return "status_confirmed";
+}
+function mineAlert(event: any): string {
+  const changed=event.event_type==="owner_changed";
+  const guild=escapeHtml(event.new_clan_name||event.new_clan_id||"неизвестна");
+  const player=escapeHtml(event.new_owner_name||event.new_owner_user_id||"неизвестен");
+  const previous=escapeHtml(event.previous_owner_name||event.previous_owner_user_id||"неизвестен");
+  const previousGuild=escapeHtml(event.previous_clan_name||event.previous_clan_id||"неизвестна");
+  const lines=[
+    changed?"<b>⚔️ Шахты LIVE · Смена владельца</b>":"<b>⛏ Шахты LIVE · Новая занятая шахта</b>",
+    ...(changed?["Прежний владелец: "+previous,"Прежняя гильдия: "+previousGuild]:[]),
+    "Новый владелец: <b>"+player+"</b>",
+    "Гильдия нового владельца: <b>"+guild+"</b>",
+    "Координаты: <code>"+escapeHtml(event.x??"—")+", "+escapeHtml(event.y??"—")+"</code>",
+    "Шахта: #"+escapeHtml(event.mine_config_id??"—"),
+    "Ресурсы: "+escapeHtml(event.resource_amount==null?"—":String(event.resource_amount).replace(/\B(?=(\d{3})+(?!\d))/g," "))
+  ];
+  return lines.join("\n");
 }
 Deno.serve(async req => {
   if(req.method==="OPTIONS")return new Response(null,{headers});
@@ -135,48 +152,63 @@ Deno.serve(async req => {
     let notified=0;
     const {data:config,error:configError}=await db.from("hub_mines_config").select("telegram_chat_id,tracking_enabled,baseline_at").eq("id",1).single();
     if(configError)throw configError;
-    if(config?.tracking_enabled&&config.telegram_chat_id&&config.baseline_at){
+    if(config?.tracking_enabled && config.baseline_at){
       const {data:watch,error:watchError}=await db.from("hub_mines_watchlist").select("clan_id").eq("enabled",true);
       if(watchError)throw watchError;
-      const watchIds=new Set((watch||[]).map(x=>String(x.clan_id)));
-      let personalRecipients:string[]=[];
+      const watchIds=new Set((watch||[]).map(x=>String(x.clan_id)).filter(x=>/^\d{1,24}$/.test(x)));
       if(watchIds.size){
         const {data:personalPrefs,error:personalPrefsError}=await db.from("hub_user_settings")
           .select("recipient").filter("prefs->>push_mines","eq","true");
-        if(personalPrefsError)console.error("mines personal preferences error",personalPrefsError);
-        else if(personalPrefs?.length){
-          const ids=personalPrefs.map(x=>String(x.recipient)).filter(x=>/^\\d{1,20}$/.test(x));
-          if(ids.length){
-            const {data:enabledPush,error:enabledPushError}=await db.from("hub_push_prefs")
-              .select("recipient").eq("enabled",true).in("recipient",ids);
-            if(enabledPushError)console.error("mines Telegram permission lookup error",enabledPushError);
-            else personalRecipients=(enabledPush||[]).map(x=>String(x.recipient));
-          }
+        if(personalPrefsError)throw personalPrefsError;
+        const ids=(personalPrefs||[]).map(x=>String(x.recipient)).filter(x=>/^\d{1,20}$/.test(x));
+        const recipients=new Set<string>();
+        if(config.telegram_chat_id)recipients.add(String(config.telegram_chat_id));
+        if(ids.length){
+          const {data:enabledPush,error:enabledPushError}=await db.from("hub_push_prefs")
+            .select("recipient").eq("enabled",true).in("recipient",ids);
+          if(enabledPushError)throw enabledPushError;
+          for(const row of enabledPush||[])recipients.add(String(row.recipient));
         }
-        const {data:pending,error:pendingError}=await db.from("hub_mines_history").select("*").eq("server_id",1269)
-          .in("new_clan_id",[...watchIds]).in("event_type",["occupied","owner_changed"])
-          .is("notified_at",null).gt("observed_at",config.baseline_at)
-          .order("observed_at",{ascending:true}).limit(40);
-        if(pendingError)throw pendingError;
-        for(const event of pending||[]){
-          if(!event.new_clan_id||!watchIds.has(String(event.new_clan_id)))continue;
-          const claimedAt=new Date().toISOString();
-          const {data:claimed,error:claimError}=await db.from("hub_mines_history").update({notification_claimed_at:claimedAt,notification_error:null})
-            .eq("id",event.id).is("notified_at",null).is("notification_claimed_at",null).select("id").maybeSingle();
-          if(claimError)throw claimError;if(!claimed)continue;
-          const guild=escapeHtml(event.new_clan_name||event.new_clan_id),player=escapeHtml(event.new_owner_name||event.new_owner_user_id||"неизвестен");
-          const kind=event.event_type==="occupied"?"обнаружена":event.event_type==="owner_changed"?"сменился владелец":"обновилась";
-          const message="<b>⛏ Шахты LIVE · "+kind+"</b>\nГильдия: <b>"+guild+"</b>\nИгрок: "+player+"\nКоординаты: <code>"+(event.x??"—")+", "+(event.y??"—")+"</code>\nКонфигурация: #"+(event.mine_config_id??"—")+"\nРесурсы: "+(event.resource_amount??"—");
-          try{
-            await telegram(botToken,config.telegram_chat_id,message);
-            for(const recipient of personalRecipients){
-              try{await telegram(botToken,recipient,message);}
-              catch(personalError){console.warn("Personal mine notification failed for",recipient,String(personalError?.message||personalError).slice(0,200));}
+        // No group chat is required for personal Telegram subscriptions.
+        // Match both the incoming guild and, on transfers, the former guild.
+        if(recipients.size){
+          const watched=[...watchIds].join(",");
+          const {data:pending,error:pendingError}=await db.from("hub_mines_history").select("*").eq("server_id",1269)
+            .or("new_clan_id.in.("+watched+"),and(event_type.eq.owner_changed,previous_clan_id.in.("+watched+"))")
+            .in("event_type",["occupied","owner_changed"]).not("new_owner_user_id","is",null)
+            .is("notified_at",null).is("notification_claimed_at",null).gt("observed_at",config.baseline_at)
+            .order("observed_at",{ascending:true}).limit(40);
+          if(pendingError)throw pendingError;
+          for(const event of pending||[]){
+            const changed=event.event_type==="owner_changed";
+            const relevant=watchIds.has(String(event.new_clan_id))||(changed&&watchIds.has(String(event.previous_clan_id)));
+            if(!relevant||!event.new_owner_user_id)continue;
+            const claimedAt=new Date().toISOString();
+            const {data:claimed,error:claimError}=await db.from("hub_mines_history").update({notification_claimed_at:claimedAt,notification_error:null})
+              .eq("id",event.id).is("notified_at",null).is("notification_claimed_at",null).select("id").maybeSingle();
+            if(claimError)throw claimError;
+            if(!claimed)continue;
+            if(changed&&String(event.previous_owner_user_id??"")===String(event.new_owner_user_id)){
+              await db.from("hub_mines_history").update({notification_error:"Skipped: owner unchanged"}).eq("id",event.id);
+              continue;
             }
-            const {error}=await db.from("hub_mines_history").update({notified_at:new Date().toISOString(),notification_claimed_at:null,notification_error:null}).eq("id",event.id);
-            if(error)throw error;notified++;
-          }catch(error){
-            await db.from("hub_mines_history").update({notification_claimed_at:null,notification_error:String(error?.message||"Telegram error").slice(0,300)}).eq("id",event.id);
+            const message=mineAlert(event);
+            let delivered=0,failed=0;
+            const targets=[...recipients];
+            // Isolate group and personal delivery; one failed chat must not prevent others.
+            for(let offset=0;offset<targets.length;offset+=5){
+              const results=await Promise.allSettled(targets.slice(offset,offset+5).map(recipient=>telegram(botToken,recipient,message)));
+              for(const result of results){if(result.status==="fulfilled")delivered++;else failed++;}
+            }
+            const errorText=failed?"Telegram delivery failed for "+failed+" of "+targets.length+" chats":null;
+            // Keep the claim on a wholly failed delivery: retrying an ambiguous Telegram
+            // timeout may duplicate the message. Partial successes are never replayed.
+            const {error}=await db.from("hub_mines_history").update({
+              notified_at:delivered?new Date().toISOString():null,
+              notification_claimed_at:delivered?null:claimedAt,notification_error:errorText
+            }).eq("id",event.id);
+            if(error)throw error;
+            if(delivered)notified++;
           }
         }
       }
