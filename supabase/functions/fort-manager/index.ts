@@ -111,7 +111,7 @@ async function sendMineSnapshot(db:any, token:string, recipient:string|number):P
   const {data:config,error:configError}=await db.from("hub_mines_config")
     .select("tracking_enabled,last_sync_at").eq("id",1).maybeSingle();
   if(configError)throw configError;
-  if(config?.tracking_enabled!==true)return "Уведомления о шахтах включены, но администратор пока не запустил отслеживание.";
+  const trackingActive=config?.tracking_enabled===true;
 
   const {data:watch,error:watchError}=await db.from("hub_mines_watchlist")
     .select("clan_id,clan_name").eq("enabled",true).order("clan_name");
@@ -127,7 +127,7 @@ async function sendMineSnapshot(db:any, token:string, recipient:string|number):P
 
   const clean=(v:any,max=90)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max);
   const updated=config.last_sync_at?new Date(config.last_sync_at).toLocaleString("ru-RU",{timeZone:"Europe/Berlin"}):"время неизвестно";
-  const lines=["⛏ Текущие занятые шахты выбранных гильдий · сервер 1269","Последнее обновление: "+updated,""];
+  const lines=["⛏ Текущие занятые шахты выбранных гильдий · сервер 1269","Последнее обновление: "+updated,...(!trackingActive?["⚠️ Мониторинг сейчас выключен. Это последний сохранённый снимок, он может быть неактуален."]:[]),""];
   if(!mines?.length){
     lines.push("На последнем снимке занятых шахт выбранных гильдий не обнаружено.");
   }else{
@@ -269,6 +269,18 @@ Deno.serve(async req => {
 
     const action = body.action ?? "state";
     const payload = body.payload ?? {};
+
+    if(action==="mine_snapshot_send"){
+      try{
+        const message=await sendMineSnapshot(db,token,user.id);
+        return reply({success:true,mines_snapshot_message:message});
+      }catch(snapshotError){
+        console.error("Mine snapshot delivery failed",snapshotError);
+        return reply({error:"Не удалось отправить список шахт. Проверьте разрешение Telegram на сообщения от бота."},502);
+      }
+    }
+
+
 
     if (
       typeof action !== "string" ||
