@@ -92,15 +92,19 @@ Deno.serve(async req => {
       const ids=rows.map(r=>r.mine_id);
       const oldRows:any[]=[];
       for(let i=0;i<ids.length;i+=120){
-        const {data,error}=await db.from("hub_mines_live").select("mine_id,owner_user_id,owner_name,clan_id,clan_name,owner_known,status,observed_at")
+        const {data,error}=await db.from("hub_mines_live").select("mine_id,owner_user_id,owner_name,owner_level,owner_power,clan_id,clan_name,owner_known,status,observed_at,gathering_started_at,gathering_speed,planned_duration_ms")
           .eq("server_id",1269).eq("map_id",mapId).in("mine_id",ids.slice(i,i+120));
         if(error)throw error;oldRows.push(...(data||[]));
       }
       const oldMap=new Map(oldRows.map(r=>[String(r.mine_id),r]));
       const fresh:any[]=[];
-      for(const row of rows){
+      for(const inputRow of rows){
+        let row={...inputRow};
         const old=oldMap.get(row.mine_id);
         if(old&&Date.parse(row.observed_at)<=Date.parse(old.observed_at)){stale++;continue;}
+        if(old?.owner_known&&!row.owner_known){
+          row={...row,owner_known:true,status:old.status,owner_user_id:old.owner_user_id,owner_name:old.owner_name,owner_level:old.owner_level,owner_power:old.owner_power,clan_id:old.clan_id,clan_name:old.clan_name,gathering_started_at:old.gathering_started_at,gathering_speed:old.gathering_speed,planned_duration_ms:old.planned_duration_ms};
+        }
         if(old&&row.owner_known){
           const changed=!old.owner_known||old.status!==row.status||String(old.owner_user_id??"")!==String(row.owner_user_id??"")||String(old.clan_id??"")!==String(row.clan_id??"");
           if(changed){
