@@ -37,7 +37,7 @@ async function telegram(token: string, method: string, payload: Record<string, u
   if (!response.ok || result?.ok !== true) throw new Error(String(result?.description || "Telegram API error"));
   return result.result;
 }
-function html(v: unknown) { return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\\"","&quot;"); }
+function html(v: unknown) { return String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll(String.fromCharCode(34),"&quot;"); }
 function safeText(v: unknown, max = 120) {
   return typeof v === "string" ? v.normalize("NFC").trim().slice(0,max) : "";
 }
@@ -182,8 +182,8 @@ Deno.serve(async req => {
       let messages=0;
       for(let i=0;i<mines.length;i+=22){
         const part=mines.slice(i,i+22);
-        const lines=part.map(m=>"• <b>"+html(m.clan_name||m.clan_id)+"</b> · "+html(m.owner_name||m.owner_user_id||"неизвестен")+" · <code>"+(m.x??"—")+", "+(m.y??"—")+"</code> · #"+(m.mine_config_id??"—")+" · "+(m.resource_amount==null?"—":Number(m.resource_amount).toLocaleString("ru-RU"))).join("\\n");
-        const header="<b>⛏ Шахты LIVE · текущие занятые шахты</b>\\nГильдий в фильтре: "+ids.length+" · шахт: "+mines.length+"\\n\\n";
+        const lines=part.map(m=>"• <b>"+html(m.clan_name||m.clan_id)+"</b> · "+html(m.owner_name||m.owner_user_id||"неизвестен")+" · <code>"+(m.x??"—")+", "+(m.y??"—")+"</code> · #"+(m.mine_config_id??"—")+" · "+(m.resource_amount==null?"—":Number(m.resource_amount).toLocaleString("ru-RU"))).join("\n");
+        const header="<b>⛏ Шахты LIVE · текущие занятые шахты</b>\nГильдий в фильтре: "+ids.length+" · шахт: "+mines.length+"\n\n";
         await telegram(botToken,config.telegram_chat_id,header+lines);
         messages++;
       }
