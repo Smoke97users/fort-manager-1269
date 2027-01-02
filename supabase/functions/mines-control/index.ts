@@ -149,7 +149,6 @@ Deno.serve(async req => {
       const {data:config,error:configError}=await db.from("hub_mines_config").select("telegram_chat_id,tracking_enabled").eq("id",1).single();
       if(configError)throw configError;
       if(payload.enabled) {
-        if(!config.telegram_chat_id) return reply({error:"Сначала подключите Telegram-группу"},400);
         const {count,error}=await db.from("hub_mines_watchlist").select("clan_id",{count:"exact",head:true}).eq("enabled",true);
         if(error)throw error;
         if(!count) return reply({error:"Сначала выберите хотя бы одну отслеживаемую гильдию"},400);
