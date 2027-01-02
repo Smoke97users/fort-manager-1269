@@ -87,7 +87,7 @@ function renderAdmin(){
  const panel=$('minesLiveAdmin');if(!panel)return;panel.hidden=!admin();if(!admin())return;
  const config=cache?.config||{};
  const chat=$('minesLiveChatId');if(chat&&document.activeElement!==chat)chat.value=config.telegram_chat_id||'';
- const chatStatus=$('minesLiveChatStatus');if(chatStatus)chatStatus.textContent=config.chat_title?'Подключена группа: '+config.chat_title:(config.chat_configured?'Группа подключена':'Группа не подключена');
+ const chatStatus=$('minesLiveChatStatus');if(chatStatus)chatStatus.textContent=config.chat_title?'Подключена группа: '+config.chat_title:(config.chat_configured?'Группа подключена':'Группа не подключена (необязательно для личных уведомлений)');
  const tracking=$('minesLiveTrackingStatus');if(tracking)tracking.textContent=config.tracking_enabled?'Оповещения включены':'Оповещения выключены';
  const trackButton=$('minesLiveTrackingToggle');if(trackButton)trackButton.textContent=config.tracking_enabled?'Остановить уведомления':'Начать отслеживание';
  const tokenStatus=$('minesLiveTokenStatus');if(tokenStatus)tokenStatus.textContent=cache?.capture_token_active?'Токен Capture активен':'Токен Capture не создан';const ownerOnly=['minesLiveTokenIssue','minesLiveTokenRevoke'].map(id=>$(id));for(const b of ownerOnly)if(b)b.hidden=!cache?.is_owner;const copy=$('minesLiveTokenCopy');if(copy)copy.hidden=!cache?.is_owner||!cache?.capture_token_active||!$('minesLiveCaptureToken')?.value;
@@ -132,7 +132,7 @@ async function sendSnapshot(){
 async function toggleTracking(){
  const enabled=cache?.config?.tracking_enabled!==true;
  if(enabled&&!confirm('Начать отслеживание с текущего состояния карты? Старые занятые шахты не будут отправлены как новые уведомления.'))return;
- try{await call('mines_tracking_set',{enabled});status(enabled?'Отслеживание включено. Новые обнаружения выбранных гильдий будут отправляться в группу.':'Уведомления остановлены.');await loadMinesLive();}
+ try{await call('mines_tracking_set',{enabled});status(enabled?'Уведомления включены. Подписчики получат сообщения в личный чат бота; в группу — если она подключена.':'Уведомления остановлены.');await loadMinesLive();}
  catch(e){status(e.message,true);}
 }
 async function issueToken(){
