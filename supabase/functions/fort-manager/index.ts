@@ -426,7 +426,7 @@ Deno.serve(async req => {
       const {data,error} = await db.from("hub_push_prefs").select("enabled").eq("recipient",user.id).maybeSingle();
       if(error)throw error;
       let mines_snapshot_message:string|null=null;
-      if(data?.enabled===true){
+      if(payload.enabled===true&&data?.enabled===true){
         try{mines_snapshot_message=await sendMineSnapshot(db,token,user.id);}
         catch(snapshotError){console.error("Mine snapshot delivery failed",snapshotError);mines_snapshot_message="Не удалось отправить список шахт. Проверьте, что бот может написать вам в Telegram.";}
       }
