@@ -10,26 +10,54 @@ function date(v){if(!v)return '—';const d=new Date(v);return Number.isFinite(d
 function admin(){return cache?.is_admin===true;}
 async function call(action,payload={}){const initData=window.Telegram?.WebApp?.initData;if(!initData)throw new Error('Открой Alliance Hub внутри Telegram.');const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData,action,payload})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Ошибка сервера');return d;}
 function status(textValue,error=false){const e=$('minesLiveStatus');if(!e)return;e.textContent=textValue;e.classList.toggle('setting-error',!!error);}
+function mineEndTime(m){
+ let raw=m.expires_at;
+ if(!raw&&m.gathering_started_at&&m.planned_duration_ms!==null&&m.planned_duration_ms!==undefined){
+  const started=Date.parse(m.gathering_started_at),duration=Number(m.planned_duration_ms);
+  if(Number.isFinite(started)&&Number.isFinite(duration)&&duration>=0)raw=started+duration;
+ }
+ if(!raw)return null;
+ const d=new Date(raw);if(!Number.isFinite(d.getTime()))return null;
+ const now=new Date(),sameDay=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+ const clock=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ const day=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+ if(d.getTime()<=Date.now())return {label:'Время вышло',detail:(sameDay?'Сегодня':'')+' '+clock,expired:true};
+ return {label:'До '+clock,detail:sameDay?'':day,expired:false};
+}
 function renderMines(){
  const box=$('minesLiveList');if(!box)return;box.replaceChildren();
  const q=search.trim().toLocaleLowerCase('ru');
  const rows=(cache?.mines||[]).filter(m=>[m.owner_name,m.clan_name,m.mine_id,m.x,m.y,m.mine_config_id].join(' ').toLocaleLowerCase('ru').includes(q));
  if(!rows.length){box.append(node('p','',q?'По запросу ничего не найдено.':'Пока нет подтверждённо занятых шахт.'));return;}
- const table=node('div','mines-live-table');
- const head=node('div','mines-live-row mines-live-head');
- for(const label of ['Координаты','Конфиг.','Игрок','Гильдия','Ресурсы','Истекает'])head.append(node('strong','',label));
- table.append(head);
+ const list=node('div','mines-live-table');
  for(const m of rows){
-  const row=node('div','mines-live-row');
-  row.append(node('span','mines-live-coordinate',String(m.x??'—')+', '+String(m.y??'—')));
-  row.append(node('span','',m.mine_config_id==null?'—':'#'+m.mine_config_id));
-  row.append(node('span','',m.owner_name||m.owner_user_id||'Неизвестен'));
-  row.append(node('span','',m.clan_name||m.clan_id||'—'));
-  row.append(node('span','',number(m.resource_amount)));
-  row.append(node('span','',date(m.expires_at)));
-  table.append(row);
+  const card=node('article','mines-live-card');
+  const head=node('div','mines-live-card-head');
+  const coords=String(m.x??'—')+', '+String(m.y??'—');
+  const coordinate=node('button','mines-live-coordinate',coords);
+  coordinate.type='button';coordinate.title='Скопировать координаты';coordinate.setAttribute('aria-label','Скопировать координаты '+coords);
+  coordinate.addEventListener('click',()=>{
+   if(!navigator.clipboard?.writeText){status('Копирование недоступно в этом окне.',true);return;}
+   navigator.clipboard.writeText(String(m.x??'')+', '+String(m.y??''))
+    .then(()=>status('Координаты '+coords+' скопированы.'))
+    .catch(()=>status('Не удалось скопировать координаты.',true));
+  });
+  head.append(coordinate);
+  if(m.mine_config_id!=null)head.append(node('span','mines-live-config','#'+m.mine_config_id));
+  card.append(head);
+  card.append(node('div','mines-live-owner',m.owner_name||m.owner_user_id||'Игрок неизвестен'));
+  card.append(node('div','mines-live-guild',m.clan_name||m.clan_id||'Гильдия неизвестна'));
+  const footer=node('div','mines-live-card-footer');
+  const end=mineEndTime(m);
+  const endBox=node('div','mines-live-end');
+  endBox.append(node('span','mines-live-end-label','Копает до'));
+  endBox.append(node('strong',end?.expired?'mines-live-expired':'mines-live-end-time',end?.label||'Время неизвестно'));
+  if(end?.detail)endBox.append(node('small','mines-live-end-date',end.detail));
+  footer.append(endBox);
+  card.append(footer);
+  list.append(card);
  }
- box.append(table);
+ box.append(list);
  const count=$('minesLiveCount');if(count)count.textContent='Показано '+rows.length+' из '+(cache?.total??rows.length)+' занятых шахт.';
 }
 function renderHistory(){
