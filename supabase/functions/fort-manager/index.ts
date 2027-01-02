@@ -97,6 +97,74 @@ function normalizeInterfaceEnums(action: string, payload: Record<string, unknown
   }
 }
 
+async function sendMineSnapshot(db:any, token:string, recipient:string|number):Promise<string|null>{
+  const {data:userPrefs,error:userPrefsError}=await db.from("hub_user_settings")
+    .select("prefs").eq("recipient",recipient).maybeSingle();
+  if(userPrefsError)throw userPrefsError;
+  if(userPrefs?.prefs?.push_mines!==true)return null;
+
+  const {data:pushPref,error:pushPrefError}=await db.from("hub_push_prefs")
+    .select("enabled").eq("recipient",recipient).maybeSingle();
+  if(pushPrefError)throw pushPrefError;
+  if(pushPref?.enabled!==true)return "Список шахт не отправлен: сначала включите общие уведомления в Telegram.";
+
+  const {data:config,error:configError}=await db.from("hub_mines_config")
+    .select("tracking_enabled,last_sync_at").eq("id",1).maybeSingle();
+  if(configError)throw configError;
+  if(config?.tracking_enabled!==true)return "Уведомления о шахтах включены, но администратор пока не запустил отслеживание.";
+
+  const {data:watch,error:watchError}=await db.from("hub_mines_watchlist")
+    .select("clan_id,clan_name").eq("enabled",true).order("clan_name");
+  if(watchError)throw watchError;
+  if(!watch?.length)return "Отслеживание запущено, но администратор ещё не выбрал гильдии для наблюдения.";
+
+  const ids=watch.map((g:any)=>String(g.clan_id));
+  const {data:mines,error:minesError}=await db.from("hub_mines_live")
+    .select("x,y,mine_config_id,resource_amount,owner_name,clan_id,clan_name,observed_at")
+    .eq("server_id",1269).eq("status","occupied").eq("owner_known",true)
+    .in("clan_id",ids).order("clan_name").order("x").order("y").limit(300);
+  if(minesError)throw minesError;
+
+  const clean=(v:any,max=90)=>String(v??"").replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/\\s+/g," ").trim().slice(0,max);
+  const updated=config.last_sync_at?new Date(config.last_sync_at).toLocaleString("ru-RU",{timeZone:"Europe/Berlin"}):"время неизвестно";
+  const lines=["⛏ Текущие занятые шахты выбранных гильдий · сервер 1269","Последнее обновление: "+updated,""];
+  if(!mines?.length){
+    lines.push("На последнем снимке занятых шахт выбранных гильдий не обнаружено.");
+  }else{
+    let currentGuild="";
+    for(const mine of mines){
+      const guild=clean(mine.clan_name||watch.find((g:any)=>String(g.clan_id)===String(mine.clan_id))?.clan_name||"Гильдия");
+      if(guild!==currentGuild){currentGuild=guild;lines.push("【"+guild+"】");}
+      const coords=(mine.x??"—")+", "+(mine.y??"—");
+      const level=mine.mine_config_id!=null?" · шахта "+mine.mine_config_id:"";
+      const owner=mine.owner_name?" · "+clean(mine.owner_name,60):"";
+      const resources=mine.resource_amount!=null?" · ресурсы "+Number(mine.resource_amount).toLocaleString("ru-RU"):"";
+      lines.push("• "+coords+level+owner+resources);
+    }
+    if(mines.length===300)lines.push("Показаны первые 300 шахт.");
+  }
+
+  const chunks:string[]=[];
+  let chunk=lines[0]+"\\n"+lines[1]+"\\n";
+  for(const line of lines.slice(2)){
+    if(chunk.length+line.length+1>3500){chunks.push(chunk.trim());chunk=lines[0]+" (продолжение)\\n";}
+    chunk+=line+"\\n";
+  }
+  if(chunk.trim())chunks.push(chunk.trim());
+  for(const message of chunks){
+    const response=await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      signal:AbortSignal.timeout(10000),
+      body:JSON.stringify({chat_id:String(recipient),text:message,disable_web_page_preview:true})
+    });
+    const result=await response.json();
+    if(!response.ok||result?.ok!==true)throw new Error(String(result?.description||"Telegram send failed"));
+  }
+  return mines?.length
+    ? "Список занятых шахт отправлен в Telegram."
+    : "Отправила сообщение: сейчас занятых шахт выбранных гильдий нет.";
+}
+
 Deno.serve(async req => {
 
   if (req.method === "OPTIONS") {
@@ -296,6 +364,52 @@ Deno.serve(async req => {
       }, 403);
     }
 
+    // Owner-only aggregate of existing, non-hidden presence records.
+    // One anonymous aggregate number per Berlin calendar day, no visit identities kept.
+    if (action === "record_app_opening") {
+      if (account.server_role === "owner") return reply({success:true});
+      const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+      const day=parts.year+"-"+parts.month+"-"+parts.day;
+      const key="owner_daily_openings";
+      for(let attempt=0;attempt<6;attempt++){
+        const {data:row,error:readError}=await db.from("settings").select("value").eq("key",key).maybeSingle();
+        if(readError)throw readError;
+        if(!row){
+          const {error:insertError}=await db.from("settings").insert({key,value:{day,total:1}});
+          if(!insertError)return reply({success:true});
+          if(insertError.code!=="23505")throw insertError;
+        }else{
+          const previous=row.value;
+          if(!previous||typeof previous.day!=="string"||!Number.isSafeInteger(previous.total)||previous.total<0)throw new Error("Invalid opening aggregate");
+          if(previous.day>day)return reply({success:true});
+          const total=previous.day===day?previous.total+1:1;
+          const {data:updated,error:updateError}=await db.from("settings").update({value:{day,total},updated_at:new Date().toISOString()}).eq("key",key).eq("value",JSON.stringify(previous)).select("key");
+          if(updateError)throw updateError;
+          if(updated?.length===1)return reply({success:true});
+        }
+        await new Promise(resolve=>setTimeout(resolve,20+Math.random()*40));
+      }
+      return reply({error:"Не удалось записать открытие"},503);
+    }
+    if (action === "owner_visit_stats") {
+      if (account.server_role !== "owner") return reply({error:"Недостаточно прав"},403);
+      const timezone="Europe/Berlin";
+      const now=new Date();
+      const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now).map(p=>[p.type,p.value]));
+      const localMidnight=Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+      const offsetName=new Intl.DateTimeFormat("en-US",{timeZone:timezone,timeZoneName:"longOffset"}).formatToParts(new Date(localMidnight)).find(p=>p.type==="timeZoneName")?.value;
+      const offset=offsetName?.match(/^GMT([+-])(\d{2}):(\d{2})$/);
+      if(!offset)throw new Error("Cannot determine Berlin midnight");
+      const minutes=(Number(offset[2])*60+Number(offset[3]))*(offset[1]==="-"?-1:1);
+      const since=new Date(localMidnight-minutes*60000).toISOString();
+      const {count,error}=await db.from("hub_presence").select("recipient",{count:"exact",head:true}).gte("last_seen",since).lte("last_seen",now.toISOString()).neq("recipient",user.id);
+      if(error)throw error;
+      const day=parts.year+"-"+parts.month+"-"+parts.day;
+      const {data:openingRow,error:openingError}=await db.from("settings").select("value").eq("key","owner_daily_openings").maybeSingle();
+      if(openingError)throw openingError;
+      const openings=openingRow?.value?.day===day?openingRow.value.total:0;
+      return new Response(JSON.stringify({success:true,visitors_today:count??0,openings_today:openings,day,timezone}),{status:200,headers:{...headers,"Cache-Control":"no-store"}});
+    }
     if (action === "profile_nickname") {
       if (typeof payload.nickname !== "string") return reply({error:"Введите игровой ник"},400);
       const nickname=payload.nickname.normalize("NFC").trim();
@@ -311,7 +425,12 @@ Deno.serve(async req => {
       }
       const {data,error} = await db.from("hub_push_prefs").select("enabled").eq("recipient",user.id).maybeSingle();
       if(error)throw error;
-      return reply({success:true,enabled:data?.enabled === true});
+      let mines_snapshot_message:string|null=null;
+      if(data?.enabled===true){
+        try{mines_snapshot_message=await sendMineSnapshot(db,token,user.id);}
+        catch(snapshotError){console.error("Mine snapshot delivery failed",snapshotError);mines_snapshot_message="Не удалось отправить список шахт. Проверьте, что бот может написать вам в Telegram.";}
+      }
+      return reply({success:true,enabled:data?.enabled === true,mines_snapshot_message});
     }
     const ruleKeys = {
       mines_ru: "rules_mines_ru", mines_en: "rules_mines_en",
@@ -676,9 +795,27 @@ Deno.serve(async req => {
       }
     }
 
+    // Public homepage shows only the total number of openings, never visitor records.
+    if(action==="social_state"&&payload.presence===true){
+      const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+      const day=parts.year+"-"+parts.month+"-"+parts.day;
+      const {data:openingRow,error:openingError}=await db.from("settings").select("value").eq("key","owner_daily_openings").maybeSingle();
+      if(!openingError){
+        const total=openingRow?.value?.day===day?openingRow.value.total:0;
+        if(Number.isSafeInteger(total)&&total>=0)return reply({success:true,...data,public_openings_today:total});
+      }
+    }
+
+    let mines_snapshot_message:string|null=null;
+    if(action==="social_state"&&payload.settings===true&&payload.patch?.push_mines===true){
+      try{mines_snapshot_message=await sendMineSnapshot(db,token,user.id);}
+      catch(snapshotError){console.error("Mine snapshot delivery failed",snapshotError);mines_snapshot_message="Не удалось отправить список шахт. Проверьте, что бот может написать вам в Telegram.";}
+    }
+
     return reply({
       success: true,
-      ...data
+      ...data,
+      ...(mines_snapshot_message?{mines_snapshot_message}:{})
     });
 
   } catch (error) {
